@@ -138,10 +138,10 @@
     </header>
 
     <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <main class="max-w-7xl mx-auto px-4 xl:px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8">
         
         <!-- Cột trái: Form Thêm Hóa Chất -->
-        <div class="lg:col-span-5">
+        <div class="min-w-0 lg:col-span-4">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
                 <div class="flex items-center gap-2 pb-4 mb-5 border-b border-slate-100">
                     <i class="fa-solid fa-circle-plus text-emerald-600 text-lg"></i>
@@ -214,7 +214,7 @@
                             <div class="flex gap-2">
                                 <input type="text" id="add_warning_img" placeholder="Dán link ảnh hoặc bấm nút Tải ảnh..."
                                     oninput="previewWarningImage('add')"
-                                    class="flex-1 px-3 py-1.5 rounded-xl border border-amber-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    class="min-w-0 flex-1 px-3 py-1.5 rounded-xl border border-amber-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
                                 <label class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer transition flex items-center gap-1 shrink-0">
                                     <i class="fa-solid fa-image"></i> Tải ảnh
                                     <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'add')">
@@ -266,8 +266,8 @@
         </div>
 
         <!-- Cột phải: Bảng kho hóa chất -->
-        <div class="lg:col-span-7">
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 min-h-[540px]">
+        <div class="min-w-0 lg:col-span-8">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 xl:p-6 min-h-[540px]">
                 <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
                     <div class="flex items-center gap-2">
                         <i class="fa-solid fa-boxes-stacked text-emerald-600 text-lg"></i>
@@ -282,10 +282,10 @@
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase">
-                                <th class="py-3 px-3">MÃ ID</th>
-                                <th class="py-3 px-3">HÓA CHẤT & BIỂU TƯỢNG</th>
-                                <th class="py-3 px-3">MỨC ĐỘ</th>
-                                <th class="py-3 px-3 text-right">THAO TÁC</th>
+                                 <th scope="col" class="w-px py-3 px-3 whitespace-nowrap">MÃ ID</th>
+                                 <th scope="col" class="min-w-[11rem] py-3 px-3">HÓA CHẤT & BIỂU TƯỢNG</th>
+                                 <th scope="col" class="w-36 py-3 px-3 text-center whitespace-nowrap">MỨC ĐỘ</th>
+                                 <th scope="col" class="w-px py-3 px-3 text-right whitespace-nowrap">THAO TÁC</th>
                             </tr>
                         </thead>
                         <tbody id="chemTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -573,14 +573,15 @@
         }
 
         function getSafetyBadge(safety) {
-            if (!safety) return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Chưa rõ</span>`;
+            const badgeClass = "inline-flex items-center justify-center gap-1.5 min-w-28 px-3 py-1 rounded-full whitespace-nowrap border text-sm font-semibold";
+            if (!safety) return `<span class="${badgeClass} bg-slate-100 text-slate-600 border-slate-200">Chưa rõ</span>`;
             if (safety.includes("Nguy hiểm")) {
-                return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-600 border border-red-200">🔴 Nguy hiểm</span>`;
+                return `<span class="${badgeClass} bg-red-50 text-red-700 border-red-200"><span class="h-2 w-2 shrink-0 rounded-full bg-red-500" aria-hidden="true"></span>Nguy hiểm</span>`;
             }
             if (safety.includes("Cảnh báo")) {
-                return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-600 border border-amber-200">🟡 Cảnh báo</span>`;
+                return `<span class="${badgeClass} bg-amber-50 text-amber-800 border-amber-200"><span class="h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>Cảnh báo</span>`;
             }
-            return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200">🟢 An toàn</span>`;
+            return `<span class="${badgeClass} bg-emerald-50 text-emerald-700 border-emerald-200"><span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span>An toàn</span>`;
         }
 
         function renderMiniHazardIcons(rawStorage) {
@@ -591,7 +592,7 @@
                 if (!found) return "";
                 return `<span class="ghs-diamond-sm" title="${found.title}"><i class="${found.icon}"></i></span>`;
             }).join("");
-            return `<div class="flex items-center gap-2 mt-1.5">${iconsHtml}${w.image ? `<span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded"><i class="fa-solid fa-image mr-0.5"></i>Ảnh</span>` : ""}</div>`;
+            return `<div class="flex flex-wrap items-center gap-2 mt-1.5 pl-1">${iconsHtml}${w.image ? `<span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded"><i class="fa-solid fa-image mr-0.5"></i>Ảnh</span>` : ""}</div>`;
         }
 
         function getTableLoadingHTML() {
@@ -640,17 +641,17 @@
 
                 tbody.innerHTML = data.map((chem, idx) => `
                     <tr class="hover:bg-slate-50/80 transition row-animate" style="animation-delay: ${Math.min(idx * 40, 300)}ms">
-                        <td class="py-3.5 px-3 font-mono text-xs font-bold text-slate-500">#${chem.id}</td>
-                        <td class="py-3.5 px-3">
-                            <div class="flex items-center gap-2">
-                                <span class="font-bold text-slate-800">${chem.name}</span>
+                        <td class="py-3.5 px-3 align-middle whitespace-nowrap font-mono text-xs font-bold text-slate-500">#${chem.id}</td>
+                        <td class="py-3.5 px-3 align-middle">
+                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <span class="[overflow-wrap:anywhere] font-bold text-slate-800">${chem.name}</span>
                                 ${chem.video_url ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-[#0b5c2c] text-[10px] font-bold flex items-center gap-1"><i class="fa-solid fa-play"></i> Video</span>` : ''}
                             </div>
-                            <div class="text-xs text-slate-400 font-mono">${chem.formula} ${chem.cas_number ? `• CAS: ${chem.cas_number}` : ''}</div>
+                            <div class="[overflow-wrap:anywhere] text-xs text-slate-400 font-mono">${chem.formula} ${chem.cas_number ? `• CAS: ${chem.cas_number}` : ''}</div>
                             ${renderMiniHazardIcons(chem.storage)}
                         </td>
-                        <td class="py-3.5 px-3">${getSafetyBadge(chem.safety)}</td>
-                        <td class="py-3.5 px-3 text-right space-x-1 whitespace-nowrap">
+                        <td class="py-3.5 px-3 align-middle text-center">${getSafetyBadge(chem.safety)}</td>
+                        <td class="py-3.5 px-3 align-middle text-right space-x-1 whitespace-nowrap">
                             <button onclick="showQrModal('${chem.id}', '${chem.name.replace(/'/g, "\\'")}', '${chem.formula.replace(/'/g, "\\'")}')"
                                 class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold transition" title="Xem QR">
                                 <i class="fa-solid fa-qrcode"></i> QR
