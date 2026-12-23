@@ -210,22 +210,22 @@
 
                         <!-- 2. Chèn hình ảnh cảnh báo (Link hoặc Tải ảnh lên) -->
                         <div>
-                            <p class="text-[11px] text-slate-500 font-semibold mb-1">2. Chèn hình ảnh cảnh báo minh họa (tùy chọn):</p>
-                            <div class="flex gap-2">
-                                <input type="text" id="add_warning_img" placeholder="Dán link ảnh hoặc bấm nút Tải ảnh..."
-                                    oninput="previewWarningImage('add')"
-                                    class="min-w-0 flex-1 px-3 py-1.5 rounded-xl border border-amber-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
-                                <label class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer transition flex items-center gap-1 shrink-0">
-                                    <i class="fa-solid fa-image"></i> Tải ảnh
-                                    <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'add')">
+                            <p class="text-[11px] text-slate-500 font-semibold mb-1">2. Ảnh cảnh báo minh họa (tối đa 10 ảnh):</p>
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                <label class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-amber-700 px-3 py-2 text-xs font-semibold text-white cursor-pointer transition hover:bg-amber-800 focus-within:ring-2 focus-within:ring-amber-500 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50">
+                                    <i class="fa-solid fa-image" aria-hidden="true"></i>
+                                    <span id="add_warning_picker_text">Chọn ảnh từ thiết bị</span>
+                                    <input type="file" id="add_warning_files" accept="image/*" multiple aria-describedby="add_warning_help" class="sr-only">
                                 </label>
+                                <p id="add_warning_status" class="text-[11px] font-semibold text-slate-600" role="status"></p>
                             </div>
-                            <div id="add_img_preview_box" class="hidden mt-2 relative inline-block">
-                                <img id="add_img_preview" src="" alt="Preview" class="h-20 rounded-xl border border-amber-300 object-contain bg-white p-1">
-                                <button type="button" onclick="clearWarningImage('add')" class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-red-500 text-white text-[10px] flex items-center justify-center shadow">
-                                    <i class="fa-solid fa-xmark"></i>
-                                </button>
+                            <p id="add_warning_help" class="mt-1 text-[11px] text-slate-600">Có thể chọn nhiều ảnh cùng lúc. Nếu điện thoại chỉ cho chọn một ảnh, bấm lại nút để thêm từng ảnh; ảnh đã chọn vẫn được giữ.</p>
+                            <div class="mt-2 flex gap-1">
+                                <input type="text" id="add_warning_img" placeholder="Dán link ảnh" aria-label="Đường dẫn ảnh cảnh báo"
+                                    class="min-w-0 flex-1 px-3 py-1.5 rounded-xl border border-amber-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                <button type="button" id="add_warning_link" class="shrink-0 px-2 py-1.5 rounded-xl border border-amber-200 bg-white text-amber-800 text-xs font-semibold disabled:opacity-50">Thêm link</button>
                             </div>
+                            <div id="add_img_preview_box" class="mt-2 grid grid-cols-3 gap-2" hidden></div>
                         </div>
 
                         <!-- 3. Nội dung cảnh báo chi tiết -->
@@ -369,22 +369,22 @@
                     </div>
 
                     <div>
-                        <p class="text-[11px] text-slate-500 font-semibold mb-1">Hình ảnh cảnh báo đính kèm:</p>
-                        <div class="flex gap-2">
-                            <input type="text" id="edit_warning_img" placeholder="Dán link ảnh hoặc bấm Tải ảnh..."
-                                oninput="previewWarningImage('edit')"
-                                class="flex-1 px-3 py-1.5 rounded-xl border border-amber-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
-                            <label class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer transition flex items-center gap-1 shrink-0">
-                                <i class="fa-solid fa-image"></i> Tải ảnh
-                                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'edit')">
+                        <p class="text-[11px] text-slate-500 font-semibold mb-1">Ảnh cảnh báo đính kèm (tối đa 10 ảnh):</p>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <label class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-amber-700 px-3 py-2 text-xs font-semibold text-white cursor-pointer transition hover:bg-amber-800 focus-within:ring-2 focus-within:ring-amber-500 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50">
+                                <i class="fa-solid fa-image" aria-hidden="true"></i>
+                                <span id="edit_warning_picker_text">Chọn ảnh từ thiết bị</span>
+                                <input type="file" id="edit_warning_files" accept="image/*" multiple aria-describedby="edit_warning_help" class="sr-only">
                             </label>
+                            <p id="edit_warning_status" class="text-[11px] font-semibold text-slate-600" role="status"></p>
                         </div>
-                        <div id="edit_img_preview_box" class="hidden mt-2 relative inline-block">
-                            <img id="edit_img_preview" src="" alt="Preview" class="h-20 rounded-xl border border-amber-300 object-contain bg-white p-1">
-                            <button type="button" onclick="clearWarningImage('edit')" class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-red-500 text-white text-[10px] flex items-center justify-center shadow">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
+                        <p id="edit_warning_help" class="mt-1 text-[11px] text-slate-600">Có thể chọn nhiều ảnh cùng lúc. Nếu điện thoại chỉ cho chọn một ảnh, bấm lại nút để thêm từng ảnh; ảnh đã chọn vẫn được giữ.</p>
+                        <div class="mt-2 flex gap-1">
+                            <input type="text" id="edit_warning_img" placeholder="Dán link ảnh" aria-label="Đường dẫn ảnh cảnh báo"
+                                class="min-w-0 flex-1 px-3 py-1.5 rounded-xl border border-amber-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <button type="button" id="edit_warning_link" class="shrink-0 px-2 py-1.5 rounded-xl border border-amber-200 bg-white text-amber-800 text-xs font-semibold disabled:opacity-50">Thêm link</button>
                         </div>
+                        <div id="edit_img_preview_box" class="mt-2 grid grid-cols-3 gap-2" hidden></div>
                     </div>
 
                     <div>
@@ -455,6 +455,9 @@
 
     <script>
         const API_URL = "https://hvlab.onrender.com/api/chemicals";
+        const MAX_WARNING_IMAGES = 10;
+        const MAX_WARNING_IMAGE_LENGTH = 56 * 1024;
+        const warningImageState = {};
         let allChemicals = [];
         let editingId = null;
 
@@ -489,77 +492,189 @@
             document.getElementById("editHazardList").innerHTML = renderList("edit");
         }
 
-        // Nén và chuyển ảnh tải lên từ máy thành chuỗi Base64 gọn nhẹ
-        function handleImageUpload(event, prefix) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
+        async function compressWarningImage(file) {
+            if (!file.type.startsWith("image/")) throw new Error("Không phải tệp ảnh");
+            const url = URL.createObjectURL(file);
+            try {
                 const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement("canvas");
-                    const maxDim = 480;
-                    let w = img.width, h = img.height;
-                    if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
-                    else if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext("2d");
-                    ctx.drawImage(img, 0, 0, w, h);
-                    const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
-                    document.getElementById(`${prefix}_warning_img`).value = dataUrl;
-                    previewWarningImage(prefix);
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function previewWarningImage(prefix) {
-            const val = document.getElementById(`${prefix}_warning_img`).value.trim();
-            const box = document.getElementById(`${prefix}_img_preview_box`);
-            const img = document.getElementById(`${prefix}_img_preview`);
-            if (val) {
-                img.src = val;
-                box.classList.remove("hidden");
-            } else {
-                img.src = "";
-                box.classList.add("hidden");
+                img.src = url;
+                await img.decode();
+                const canvas = document.createElement("canvas");
+                const ctx = canvas.getContext("2d");
+                const maxDim = Math.max(img.naturalWidth, img.naturalHeight);
+                let dimension = Math.min(480, maxDim);
+                while (dimension > 0) {
+                    canvas.width = Math.max(1, Math.round(img.naturalWidth * dimension / maxDim));
+                    canvas.height = Math.max(1, Math.round(img.naturalHeight * dimension / maxDim));
+                    ctx.fillStyle = "#fff";
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    for (const quality of [0.78, 0.65, 0.5]) {
+                        const dataUrl = canvas.toDataURL("image/jpeg", quality);
+                        if (dataUrl.length <= MAX_WARNING_IMAGE_LENGTH) return dataUrl;
+                    }
+                    dimension = Math.floor(dimension * 0.8);
+                }
+                throw new Error("Không thể nén ảnh");
+            } finally {
+                URL.revokeObjectURL(url);
             }
         }
 
-        function clearWarningImage(prefix) {
+        function renderWarningImages(prefix, message = "") {
+            const state = warningImageState[prefix];
+            const box = document.getElementById(`${prefix}_img_preview_box`);
+            const full = state.images.length >= MAX_WARNING_IMAGES;
+            const disabled = full || state.pending;
+            document.getElementById(`${prefix}_warning_files`).disabled = disabled;
+            document.getElementById(`${prefix}_warning_img`).disabled = state.pending;
+            document.getElementById(`${prefix}_warning_link`).disabled = disabled;
+            const picker = document.getElementById(`${prefix}_warning_picker_text`);
+            const pickerText = state.images.length ? "Chọn thêm ảnh" : "Chọn ảnh từ thiết bị";
+            if (picker.textContent !== pickerText) picker.textContent = pickerText;
+            document.getElementById(`${prefix}_warning_status`).textContent = `Đã chọn ${state.images.length}/${MAX_WARNING_IMAGES} ảnh${state.pending ? " · Đang xử lý ảnh..." : ""}${message ? ` · ${message}` : full ? " · Xóa một ảnh để thêm ảnh khác" : ""}`;
+            box.replaceChildren();
+            box.classList.toggle("hidden", state.images.length === 0);
+            box.hidden = state.images.length === 0;
+            state.images.forEach((src, index) => {
+                const card = document.createElement("div");
+                card.className = "relative min-w-0 rounded-lg border border-amber-200 bg-white p-1";
+                const img = document.createElement("img");
+                img.src = src;
+                img.alt = `Ảnh cảnh báo ${index + 1}`;
+                img.className = "h-20 w-full rounded-md object-contain bg-slate-50";
+                const remove = document.createElement("button");
+                remove.type = "button";
+                remove.className = "absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs flex items-center justify-center shadow";
+                remove.setAttribute("aria-label", `Xóa ảnh ${index + 1}`);
+                remove.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+                remove.addEventListener("click", () => {
+                    state.images.splice(index, 1);
+                    renderWarningImages(prefix);
+                });
+                card.append(img, remove);
+                box.append(card);
+            });
+        }
+
+        function resetWarningImages(prefix, images = []) {
+            warningImageState[prefix] = { images: images.slice(0, MAX_WARNING_IMAGES), pending: false };
             document.getElementById(`${prefix}_warning_img`).value = "";
-            previewWarningImage(prefix);
+            document.getElementById(`${prefix}_warning_files`).value = "";
+            renderWarningImages(prefix);
+        }
+
+        async function handleImageUpload(event, prefix) {
+            const state = warningImageState[prefix];
+            const files = Array.from(event.target.files);
+            event.target.value = "";
+            if (state.pending || files.length === 0) return;
+            if (state.images.length >= MAX_WARNING_IMAGES) return;
+            state.pending = true;
+            renderWarningImages(prefix);
+            let failed = 0;
+            let capped = false;
+            try {
+                for (const file of files) {
+                    if (warningImageState[prefix] !== state) return;
+                    if (state.images.length >= MAX_WARNING_IMAGES) {
+                        capped = true;
+                        break;
+                    }
+                    try {
+                        const src = await compressWarningImage(file);
+                        if (warningImageState[prefix] !== state) return;
+                        state.images.push(src);
+                        renderWarningImages(prefix);
+                    } catch (err) {
+                        failed++;
+                    }
+                }
+            } finally {
+                if (warningImageState[prefix] === state) {
+                    state.pending = false;
+                    const messages = [];
+                    if (capped) messages.push(`Chỉ nhận tối đa ${MAX_WARNING_IMAGES} ảnh`);
+                    if (failed) messages.push(`${failed} ảnh không đọc được`);
+                    renderWarningImages(prefix, messages.join("; "));
+                }
+            }
+        }
+
+        function addWarningImageLink(prefix) {
+            const state = warningImageState[prefix];
+            const input = document.getElementById(`${prefix}_warning_img`);
+            const value = input.value.trim();
+            if (!value) return true;
+            if (state.pending) return false;
+            if (state.images.length >= MAX_WARNING_IMAGES) {
+                renderWarningImages(prefix, `Chỉ nhận tối đa ${MAX_WARNING_IMAGES} ảnh`);
+                return false;
+            }
+            let url;
+            try {
+                url = new URL(value);
+                if (!["http:", "https:"].includes(url.protocol)) throw new Error("Link không hợp lệ");
+            } catch (err) {
+                renderWarningImages(prefix, "Vui lòng nhập link ảnh HTTP hoặc HTTPS hợp lệ");
+                input.focus();
+                return false;
+            }
+            if (!state.images.includes(url.href)) state.images.push(url.href);
+            input.value = "";
+            renderWarningImages(prefix);
+            return true;
+        }
+
+        function prepareWarningImages(prefix) {
+            if (warningImageState[prefix].pending) {
+                alert("Vui lòng chờ xử lý ảnh cảnh báo xong trước khi lưu.");
+                return false;
+            }
+            return addWarningImageLink(prefix);
+        }
+
+        function initWarningImages() {
+            for (const prefix of ["add", "edit"]) {
+                resetWarningImages(prefix);
+                document.getElementById(`${prefix}_warning_files`).addEventListener("change", event => handleImageUpload(event, prefix));
+                document.getElementById(`${prefix}_warning_link`).addEventListener("click", () => addWarningImageLink(prefix));
+                document.getElementById(`${prefix}_warning_img`).addEventListener("keydown", event => {
+                    if (event.key === "Enter") {
+                        event.preventDefault();
+                        addWarningImageLink(prefix);
+                    }
+                });
+            }
         }
 
         // Đóng gói Biểu tượng + Hình ảnh + Nội dung cảnh báo vào trường storage
         function packWarningData(prefix, textInputId) {
             const checked = Array.from(document.querySelectorAll(`input[name="${prefix}_hazard"]:checked`)).map(el => el.value);
-            const imgUrl = document.getElementById(`${prefix}_warning_img`).value.trim();
             const rawText = document.getElementById(textInputId).value.trim() || "Tuân thủ quy tắc an toàn phòng thí nghiệm, đeo kính bảo hộ và găng tay.";
             return JSON.stringify({
-                v: 2,
+                v: 3,
                 badges: checked,
-                image: imgUrl,
+                images: warningImageState[prefix].images,
                 text: rawText
             });
         }
 
         // Giải mã dữ liệu cảnh báo (hỗ trợ cả dữ liệu cũ dạng chữ thường và dữ liệu mới có icon/ảnh)
         function unpackWarningData(rawStorage) {
-            if (!rawStorage) return { badges: ["irritant"], image: "", text: "Chưa cập nhật cảnh báo" };
+            if (!rawStorage) return { badges: ["irritant"], images: [], text: "Chưa cập nhật cảnh báo" };
             try {
                 const parsed = JSON.parse(rawStorage);
-                if (parsed && typeof parsed === "object" && ("text" in parsed || "badges" in parsed)) {
+                if (parsed && typeof parsed === "object" && ("text" in parsed || "badges" in parsed || "images" in parsed || "image" in parsed)) {
+                    const images = Array.isArray(parsed.images) ? parsed.images : [parsed.image];
                     return {
                         badges: Array.isArray(parsed.badges) ? parsed.badges : [],
-                        image: parsed.image || "",
-                        text: parsed.text || ""
+                        images: images.filter(src => typeof src === "string" && src.trim()).slice(0, MAX_WARNING_IMAGES),
+                        text: typeof parsed.text === "string" ? parsed.text : ""
                     };
                 }
             } catch (e) {}
-            return { badges: [], image: "", text: rawStorage };
+            return { badges: [], images: [], text: rawStorage };
         }
 
         function showActionLoading(title = "Đang đồng bộ dữ liệu...", sub = "Vui lòng chờ trong giây lát") {
@@ -586,13 +701,13 @@
 
         function renderMiniHazardIcons(rawStorage) {
             const w = unpackWarningData(rawStorage);
-            if (!w.badges || w.badges.length === 0) return "";
+            if (w.badges.length === 0 && w.images.length === 0) return "";
             const iconsHtml = w.badges.map(code => {
                 const found = HAZARD_CATALOG.find(h => h.code === code);
                 if (!found) return "";
                 return `<span class="ghs-diamond-sm" title="${found.title}"><i class="${found.icon}"></i></span>`;
             }).join("");
-            return `<div class="flex flex-wrap items-center gap-2 mt-1.5 pl-1">${iconsHtml}${w.image ? `<span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded"><i class="fa-solid fa-image mr-0.5"></i>Ảnh</span>` : ""}</div>`;
+            return `<div class="flex flex-wrap items-center gap-2 mt-1.5 pl-1">${iconsHtml}${w.images.length ? `<span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded"><i class="fa-solid fa-image mr-0.5" aria-hidden="true"></i>${w.images.length} ảnh</span>` : ""}</div>`;
         }
 
         function getTableLoadingHTML() {
@@ -709,8 +824,7 @@
             document.querySelectorAll('input[name="edit_hazard"]').forEach(cb => {
                 cb.checked = wData.badges.includes(cb.value);
             });
-            document.getElementById("edit_warning_img").value = wData.image || "";
-            previewWarningImage("edit");
+            resetWarningImages("edit", wData.images);
             document.getElementById("edit_storage").value = wData.text || "";
 
             document.getElementById("edit_properties").value = chem.properties || "";
@@ -721,15 +835,15 @@
         }
 
         function closeEditModal() {
+            if (editingId !== null) resetWarningImages("edit");
             editingId = null;
             document.getElementById("editModal").classList.remove("active");
         }
 
         document.getElementById("editChemForm").addEventListener("submit", async (e) => {
             e.preventDefault();
-            if (!editingId) return;
-
             const btn = document.getElementById("saveEditBtn");
+            if (!editingId || btn.disabled || !prepareWarningImages("edit")) return;
             btn.disabled = true;
             showActionLoading("Đang cập nhật hóa chất...", `Đang lưu thay đổi cho mã #${editingId}`);
 
@@ -767,6 +881,7 @@
         document.getElementById("chemForm").addEventListener("submit", async (e) => {
             e.preventDefault();
             const btn = document.getElementById("submitBtn");
+            if (btn.disabled || !prepareWarningImages("add")) return;
             btn.disabled = true;
             showActionLoading("Đang lưu & tạo mã QR...", "Đang đồng bộ lên Cloud Database");
 
@@ -792,7 +907,7 @@
                 const result = await res.json();
 
                 document.getElementById("chemForm").reset();
-                clearWarningImage("add");
+                resetWarningImages("add");
                 await renderTable();
                 showQrModal(result.id, payload.name, payload.formula);
             } catch (err) {
@@ -840,6 +955,7 @@
         });
 
         initHazardSelectors();
+        initWarningImages();
         renderTable(true);
     </script>
 </body>
