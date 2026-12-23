@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HVLab – Phòng Lab Ảo Thông Minh</title>
+    <style>
+        :root { color-scheme: light; --green: #047857; --dark: #064e3b; --mint: #ecfdf5; --ink: #1e293b; --muted: #475569; --line: #dbe3eb; --wash: #f8fafc; --red: #be123c; --pink: #fff1f2; }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font: 1rem/1.5 system-ui, sans-serif; color: var(--ink); background: linear-gradient(145deg, var(--mint), #f1f5f9 55%, #e2e8f0); }
+        [hidden] { display: none !important; }
+        h1, h2, h3, p { margin: 0; }
+        header, .intro, .summary-hero { background: linear-gradient(120deg, var(--dark), var(--green)); color: white; }
+        .brand, main { width: min(100%, 1220px); margin-inline: auto; padding-inline: 20px; }
+        .brand { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding-block: 14px; }
+        .brand-title { display: flex; align-items: center; gap: 12px; }
+        .brand-icon { flex: 0 0 44px; padding: 9px; border-radius: 12px; background: #ffffff24; }
+        h1 { font-size: 1.1rem; }
+        h2 { line-height: 1.2; }
+        .brand p, .intro p, .summary-hero p { color: #d1fae5; }
+        .hud, .tags, .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .hud { font-size: .82rem; }
+        .hud span, .intro li { padding: 5px 10px; border: 1px solid #ffffff40; border-radius: 999px; background: #ffffff16; overflow-wrap: anywhere; }
+        .hud strong { color: #fef3c7; }
+        main { flex: 1; margin-block: 24px; }
+        .card { background: white; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 15px 35px #064e3b15; overflow: hidden; }
+        .welcome, .lab-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+        .stack { display: grid; align-content: start; gap: 16px; }
+        .welcome > *, .summary { padding: clamp(18px, 4vw, 36px); }
+        .intro ul { display: flex; flex-wrap: wrap; gap: 7px; list-style: none; margin: 0; padding: 0; font-size: .85rem; }
+        .muted, footer { color: var(--muted); }
+        .small { font-size: .85rem; }
+        .tag { width: fit-content; padding: 4px 10px; border-radius: 7px; background: var(--mint); color: var(--dark); font-size: .8rem; font-weight: 700; }
+        .tag-formula { background: #0f172a; color: white; overflow-wrap: anywhere; }
+        .tag-high, .wrong, .danger { background: var(--pink); color: var(--red); }
+        .tag-medium { background: #fffbeb; color: #92400e; }
+        .metrics, .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr)); gap: 10px; }
+        .metric, .category-row { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--wash); }
+        .metric strong { display: block; font-size: 1.35rem; color: var(--dark); }
+        label { display: grid; gap: 5px; font-weight: 650; font-size: .9rem; }
+        input, button { font: inherit; }
+        input { min-width: 0; width: 100%; padding: 10px; border: 1px solid #94a3b8; border-radius: 9px; }
+        button { cursor: pointer; }
+        :focus-visible { outline: 3px solid #0e7490; outline-offset: 3px; }
+        .btn { border: 1px solid transparent; border-radius: 10px; padding: 9px 14px; font-weight: 700; text-align: center; }
+        .btn:disabled { cursor: wait; opacity: .65; }
+        .primary { background: var(--green); color: white; }
+        .secondary { background: #f1f5f9; border-color: var(--line); color: var(--ink); }
+        .danger { border-color: #fecdd3; }
+        .error { color: var(--red); }
+        .lab-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 20px; background: var(--wash); border-bottom: 1px solid var(--line); }
+        progress { flex: 1; min-width: 80px; height: 12px; accent-color: var(--green); }
+        .lab-grid { padding: clamp(14px, 3vw, 24px); gap: 20px; align-items: start; }
+        .stage { padding: 12px; border: 3px solid #334155; border-radius: 16px; background: #111d33; color: #e2e8f0; }
+        .stage[data-state="safe"] { border-color: #10b981; }
+        .stage[data-state="danger"] { border-color: #f43f5e; }
+        .stage-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: .8rem; font-weight: 750; }
+        .stage svg { display: block; width: 100%; aspect-ratio: 16/10; border-radius: 10px; }
+        .stage p { font-size: .85rem; }
+        .particle { transform-box: fill-box; transform-origin: center; animation: rise 1.8s ease-in-out infinite; }
+        .particle:nth-of-type(even) { animation-delay: -.9s; }
+        .pulse { transform-box: fill-box; transform-origin: center; animation: pulse 1.1s ease-in-out infinite alternate; }
+        .stage[data-state="safe"] .particle, .stage[data-state="safe"] .pulse { animation: none; opacity: .38; }
+        @keyframes rise { to { transform: translateY(-22px); opacity: 0; } }
+        @keyframes pulse { to { transform: scale(1.08); opacity: .64; } }
+        @media (prefers-reduced-motion: reduce) { .particle, .pulse { animation: none; } }
+        .question p, .feedback { padding: 12px; border-radius: 10px; background: var(--wash); }
+        .option { display: flex; align-items: start; gap: 10px; width: 100%; padding: 10px; text-align: left; background: white; color: var(--ink); border: 1px solid #a3afbd; border-radius: 10px; }
+        .option:not(:disabled):hover { background: var(--mint); border-color: var(--green); }
+        .option:disabled { cursor: default; }
+        .letter { flex: 0 0 27px; text-align: center; border-radius: 5px; font-weight: 800; background: #e2e8f0; color: var(--ink); }
+        .correct, .feedback.safe { border-color: var(--green); background: var(--mint); color: var(--dark); }
+        .option.wrong, .feedback.danger { border-color: var(--red); background: var(--pink); color: var(--red); }
+        .feedback { border: 1px solid var(--line); }
+        .summary-hero { border-radius: 14px; padding: 18px; overflow-wrap: anywhere; }
+        .summary-hero strong { font-size: 1.5rem; }
+        .category-row { display: grid; gap: 3px; }
+        .category-row progress { width: 100%; }
+        .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+        table { width: 100%; min-width: 460px; border-collapse: collapse; font-size: .9rem; }
+        th, td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+        th { background: var(--mint); }
+        tr:last-child td { border-bottom: 0; }
+        .status { margin-top: 10px; }
+        footer { padding: 14px; border-top: 1px solid var(--line); text-align: center; background: white; }
+        @media (max-width: 820px) { .welcome, .lab-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 460px) { .brand, main { padding-inline: 12px; } .actions .btn { flex: 1 1 auto; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <div class="brand-title">
+                <svg class="brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 3h6m-5 0v7l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3M7 16h10" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+                <div><h1>HVLab – Phòng Lab Ảo Thông Minh</h1><p class="small">Phân hệ 3 · Trường THCS Hùng Vương</p></div>
+            </div>
+            <div class="hud">
+                <span id="db-status">Ngân hàng cục bộ</span>
+                <span>Học sinh: <strong id="hud-name">Chưa nhập</strong></span>
+                <span>Tiến độ: <strong id="hud-progress">0/15</strong></span>
+                <span>Điểm: <strong id="hud-score">0</strong></span>
+            </div>
+        </div>
+    </header>
+    <main>
+        <section class="card welcome" id="view-welcome">
+            <div class="stack">
+                <span class="tag">Mô phỏng xử lý tình huống</span>
+                <h2 id="welcome-title" tabindex="-1">Phòng Lab Ảo An Toàn Hóa Chất</h2>
+                <p class="muted">Quan sát mô phỏng 2D, chọn cách ứng phó và đọc giải thích. Đây là bài luyện tập an toàn, không phải hướng dẫn tự làm thí nghiệm.</p>
+                <div class="metrics small">
+                    <div class="metric"><strong id="bank-size-num">150</strong>Tình huống cục bộ</div>
+                    <div class="metric"><strong>15</strong>Tình huống mỗi lượt</div>
+                    <div class="metric"><strong>6</strong>Mẫu mô phỏng 2D</div>
+                </div>
+                <form id="start-form" class="stack">
+                    <div class="fields">
+                        <label>Tên học sinh hoặc biệt danh<input id="input-name" maxlength="50" required placeholder="Ví dụ: Minh Anh"></label>
+                        <label>Lớp (không bắt buộc)<input id="input-class" maxlength="16" placeholder="Ví dụ: 8A1"></label>
+                    </div>
+                    <p class="error small" id="form-error" role="alert" hidden>Vui lòng nhập tên hoặc biệt danh trước khi bắt đầu.</p>
+                    <div class="actions">
+                        <button type="submit" class="btn primary" id="start-button">Bắt đầu luyện tập</button>
+                        <button type="button" class="btn secondary" id="history-button">Xem lịch sử đã lưu</button>
+                    </div>
+                </form>
+                <p class="small muted" id="welcome-history-note"></p>
+            </div>
+            <aside class="intro stack">
+                <h3>10 nhóm chủ đề</h3>
+                <ul id="categories"></ul>
+                <p class="small">Lịch sử được lưu trên trình duyệt này. Khi API câu hỏi chưa cấu hình hoặc không phản hồi, HVLab dùng ngân hàng cục bộ.</p>
+            </aside>
+        </section>
+        <section class="card" id="view-lab" hidden>
+            <div class="lab-bar">
+                <strong id="lab-progress-text"></strong>
+                <progress id="lab-progress" value="0" max="15" aria-label="Số tình huống đã trả lời"></progress>
+                <button type="button" class="btn secondary" id="exit-button">Thoát &amp; xem lịch sử</button>
+            </div>
+            <div class="lab-grid">
+                <div class="stage stack" id="stage-shell" data-state="situation">
+                    <div class="stage-bar"><span id="stage-code"></span><span id="stage-state"></span></div>
+                    <div id="svg-viewport" aria-hidden="true"></div>
+                    <p id="stage-caption"></p>
+                </div>
+                <div class="question stack">
+                    <div class="tags"><span class="tag" id="q-category"></span><span class="tag tag-formula" id="q-formula"></span><span class="tag" id="q-severity"></span></div>
+                    <h2 id="q-title" tabindex="-1"></h2>
+                    <p id="q-desc"></p>
+                    <div class="stack" id="options-list" role="group" aria-label="Các phương án trả lời"></div>
+                    <div id="explanation-box" class="feedback" role="status" hidden></div>
+                    <div class="actions"><button type="button" class="btn primary" id="btn-next" hidden>Tình huống tiếp theo</button></div>
+                </div>
+            </div>
+        </section>
+        <section id="view-summary" class="card summary stack" hidden>
+            <div class="summary-hero">
+                <h2 id="sum-student" tabindex="-1"></h2>
+                <p id="sum-rating"></p>
+                <strong id="sum-score"></strong>
+                <p id="save-status" class="small" role="status"></p>
+            </div>
+            <div id="result-details" class="stack" hidden>
+                <div class="metrics small" id="result-stats"></div>
+                <h3>Kết quả theo chủ đề</h3>
+                <div class="metrics small" id="cat-breakdown"></div>
+                <h3>Xem lại các câu chưa đúng</h3>
+                <div class="table-wrap"><table><thead><tr><th scope="col">Câu</th><th scope="col">Tình huống</th><th scope="col">Bạn chọn</th><th scope="col">Đáp án đúng và giải thích</th></tr></thead><tbody id="wrong-tbody"></tbody></table></div>
+            </div>
+            <h3>Lịch sử trên thiết bị</h3>
+            <div class="table-wrap"><table><thead><tr><th scope="col">Thời gian</th><th scope="col">Học sinh / Lớp</th><th scope="col">Điểm</th><th scope="col">Đúng / Sai</th><th scope="col">Nguồn câu hỏi</th></tr></thead><tbody id="history-tbody"></tbody></table></div>
+            <div class="actions">
+                <button type="button" class="btn primary" id="back-button">Về màn hình bắt đầu</button>
+                <button type="button" class="btn danger" id="clear-button">Xóa lịch sử trên máy</button>
+            </div>
+        </section>
+        <p class="status small muted" id="app-status" role="status"></p>
+    </main>
+    <footer class="small">HVLab – Phân hệ 3 · Luyện tập an toàn phòng thí nghiệm</footer>
+    <script>
+        const CLOUD_CONFIG = {
+            baseUrl: '',
+            scenariosEndpoint: '/api/virtual-lab/scenarios?limit=15&random=true',
+            historyEndpoint: '/api/virtual-lab/history',
+            syncHistory: false
+        };
+        const SESSION_SIZE = 15;
+        const POINTS_PER_QUESTION = 10;
+        const STORAGE_KEY = 'hvlab_virtual_lab_v2_history';
+        const LOCAL = 'Ngân hàng cục bộ';
+        const CLOUD = 'Ngân hàng đám mây';
+        const groups = [
+            ['Axit mạnh', 'acid_splash', 'Cao', ['H₂SO₄', 'HCl', 'HNO₃', 'Lọ axit lỏng', 'Dung dịch axit chưa rõ nồng độ'], [
+                ['Giọt dung dịch văng vào mắt bạn. Em ưu tiên làm gì?', 'Đến vòi rửa mắt ngay, rửa liên tục bằng nước sạch và nhờ bạn báo giáo viên.', 'Chờ đến khi hết tiết mới rửa.', 'Dụi mắt cho bớt rát.', 'Không trì hoãn rửa mắt; nhờ người khác gọi hỗ trợ trong lúc rửa.'],
+                ['Em nhìn thấy dung dịch chảy ra bàn. Em phản ứng thế nào?', 'Lùi lại, cảnh báo người gần đó và báo giáo viên.', 'Tự đưa lọ sang bàn khác.', 'Dùng khăn cá nhân lau ngay.', 'Không tự xử lý chỗ tràn khi chưa được hướng dẫn.'],
+                ['Em được giao quan sát lọ dung dịch. Việc nào đúng?', 'Đọc nhãn và chỉ thao tác theo hướng dẫn trực tiếp của giáo viên.', 'Tự mở lọ khi bạn bè đã làm xong.', 'Đoán độ nguy hiểm qua màu dung dịch.', 'Màu sắc không cho biết mức độ nguy hiểm.']
+            ]],
+            ['Bazơ ăn mòn', 'acid_splash', 'Cao', ['NaOH', 'KOH', 'Dung dịch kiềm', 'Mẫu bazơ chưa rõ nồng độ', 'Lọ bazơ dùng chung'], [
+                ['Dung dịch bắn lên cổ tay. Em xử lý thế nào?', 'Rửa ngay dưới vòi nước sạch, nhờ người khác báo giáo viên và làm theo hướng dẫn sơ cứu.', 'Chỉ lau khô rồi tiếp tục.', 'Dùng đồ uống để rửa.', 'Rửa ngay giúp cuốn trôi chất bám; không tự trung hòa hóa chất trên da.'],
+                ['Em thấy dấu hiệu rò rỉ ở miệng lọ. Cách nào đúng?', 'Không chạm lọ, nhắc các bạn lùi lại và báo giáo viên.', 'Vặn nắp thật chặt bằng tay trần.', 'Đặt lọ vào ngăn bàn.', 'Rò rỉ cần được người phụ trách xử lý đúng quy trình.'],
+                ['Trước khi thao tác với mẫu, em chuẩn bị gì?', 'Kiểm tra nhãn và dùng bảo hộ được giáo viên chỉ định.', 'Chỉ chọn găng tay theo màu.', 'Bỏ qua kính vì thao tác ngắn.', 'Bảo hộ phải phù hợp với rủi ro, không phụ thuộc thời gian thao tác.']
+            ]],
+            ['Chất lỏng dễ cháy', 'fire_lamp', 'Cao', ['Cồn', 'Axeton', 'Dung môi hữu cơ', 'Lọ gắn nhãn dễ cháy', 'Bình dung môi vệ sinh'], [
+                ['Em phát hiện lọ được đặt gần nguồn lửa. Hành động đúng là gì?', 'Ngừng hoạt động, giữ khoảng cách và báo giáo viên.', 'Tiếp tục vì lọ đang đóng.', 'Chuyển lọ đi mà không báo ai.', 'Hơi dung môi có thể bắt lửa; học sinh cần báo cho người phụ trách.'],
+                ['Em thấy lửa bùng từ chỗ dung môi bị đổ. Em nên làm gì?', 'Cảnh báo, báo giáo viên và rời khu vực theo hướng dẫn.', 'Tạt nước lên vết cháy.', 'Đứng sát để quay lại sự cố.', 'Ưu tiên thoát ra an toàn; việc chữa cháy do người được huấn luyện thực hiện.'],
+                ['Em nhận thấy mùi dung môi bất thường. Em làm gì?', 'Dừng thao tác, tránh nguồn lửa, lùi ra và báo giáo viên.', 'Cố ngửi gần để xác định lọ nào.', 'Tiếp tục làm vì chưa thấy lửa.', 'Hơi có thể gây hại hoặc bắt cháy dù chưa thấy dấu hiệu rõ trên bàn.']
+            ]],
+            ['Khí độc & bay hơi', 'gas_leak', 'Cao', ['Cl₂', 'SO₂', 'H₂S', 'NO₂', 'CO'], [
+                ['Có cảnh báo rò rỉ khí trong khu vực. Em nên làm gì?', 'Rời khu vực ngay và báo giáo viên từ nơi an toàn.', 'Đến gần để tìm chỗ rò.', 'Đợi cho có người ngửi thấy rồi mới đi.', 'Không xác minh khí độc bằng cách ngửi; một số khí nguy hiểm không có mùi nhận biết.'],
+                ['Một bạn thấy khó thở gần khu vực cảnh báo. Em giúp thế nào?', 'Báo giáo viên hoặc gọi hỗ trợ từ nơi an toàn, không tự vào vùng nghi nhiễm.', 'Quay lại một mình để tìm nguồn khí.', 'Bỏ qua vì không nhìn thấy khí.', 'Không để người hỗ trợ trở thành nạn nhân thứ hai.'],
+                ['Sau khi đã ra ngoài, em có thể quay lại lúc nào?', 'Khi người phụ trách xác nhận an toàn và cho phép.', 'Ngay khi không còn thấy hơi.', 'Khi bạn bè quay lại trước.', 'Không thể dựa vào màu hoặc mùi để kết luận đã hết nguy hiểm.']
+            ]],
+            ['Kim loại phản ứng với nước', 'alkali_water', 'Cao', ['Natri', 'Kali', 'Liti', 'Mẫu kim loại phản ứng với nước', 'Lọ có ký hiệu kỵ nước'], [
+                ['Có nước đổ gần mẫu đang đặt trên bàn. Em ưu tiên làm gì?', 'Lùi lại, cảnh báo các bạn và báo giáo viên.', 'Dùng tay nhặt mẫu lên.', 'Lấy khăn ướt lau quanh mẫu.', 'Không tự di chuyển hoặc chạm mẫu khi phát hiện sự cố.'],
+                ['Giáo viên chưa có mặt mà bạn muốn thử mẫu. Em làm gì?', 'Nhắc bạn không tự thao tác và đợi giáo viên.', 'Đứng gần cổ vũ cho bạn thử.', 'Tự mở lọ kiểm tra trước.', 'Chỉ quan sát hoặc làm theo hướng dẫn an toàn và giám sát trực tiếp.'],
+                ['Nếu mẫu bốc cháy, em làm gì?', 'Cảnh báo, rời khu vực và báo giáo viên; không tạt nước.', 'Tạt nước để làm nguội.', 'Dùng khăn ướt phủ lên.', 'Chất phản ứng với nước có thể khiến đám cháy nguy hiểm hơn.']
+            ]],
+            ['Đun nóng & thủy tinh', 'heating_tube', 'Trung bình', ['Ống nghiệm nóng', 'Cốc đo thủy tinh', 'Bình tam giác', 'Ống nghiệm có vết nứt', 'Dụng cụ vừa gia nhiệt'], [
+                ['Em không chắc dụng cụ đã nguội. Em làm gì?', 'Không chạm tay trần; hỏi giáo viên và để dụng cụ nguội tại nơi quy định.', 'Chạm nhanh vào thành để thử.', 'Đặt ngay dụng cụ vào nước lạnh.', 'Thủy tinh nóng có thể trông giống hệt thủy tinh nguội.'],
+                ['Em phát hiện dụng cụ bị nứt. Em chọn cách nào?', 'Dừng sử dụng và báo giáo viên để đổi dụng cụ.', 'Dán băng keo rồi tiếp tục.', 'Thử bóp nhẹ để xem vết nứt có lan không.', 'Vết nứt làm dụng cụ dễ vỡ khi chịu lực hoặc thay đổi nhiệt độ.'],
+                ['Bạn đứng ngay trước miệng dụng cụ đang nóng. Em làm gì?', 'Nhắc bạn lùi ra và báo giáo viên nếu thao tác có nguy cơ.', 'Cúi xuống cùng bạn để quan sát.', 'Xoay dụng cụ về phía một bạn khác.', 'Giữ khoảng cách để tránh tiếp xúc với chất lỏng hoặc hơi nóng.']
+            ]],
+            ['Bảo hộ cá nhân (PPE)', 'glass_spill', 'Trung bình', ['Bàn pha chế', 'Khu cân mẫu', 'Bàn gia nhiệt', 'Khu rửa dụng cụ', 'Bàn thực hành chung'], [
+                ['Trước khi bắt đầu, chuẩn bị nào là phù hợp?', 'Đeo kính bảo hộ, đi giày kín mũi và buộc gọn tóc dài.', 'Đi dép lê miễn là tránh bước vào nước.', 'Chỉ đeo kính sau khi có sự cố.', 'Bảo hộ được chuẩn bị trước để giảm rủi ro ngay từ đầu.'],
+                ['Em thấy bạn đặt đồ ăn lên bàn lab. Em nên làm gì?', 'Nhắc bạn mang đồ ăn ra khỏi phòng lab.', 'Dùng cốc thí nghiệm đựng đồ uống.', 'Để thức ăn cạnh hóa chất nếu có nắp.', 'Không ăn uống trong lab vì đồ ăn và bề mặt có thể nhiễm hóa chất.'],
+                ['Em phát hiện găng tay bảo hộ bị rách. Em nên làm gì?', 'Ngừng thao tác và xin thay găng phù hợp.', 'Lật mặt găng và tiếp tục dùng.', 'Đeo thêm găng rách khác cho dày.', 'Bảo hộ hỏng không tạo được lớp ngăn cách đáng tin cậy.']
+            ]],
+            ['Sơ cứu & chất thải', 'glass_spill', 'Cao', ['Khu thu gom chất thải', 'Bàn có thủy tinh vỡ', 'Vùng có hóa chất tràn', 'Bồn rửa phòng lab', 'Khu dọn dẹp cuối buổi'], [
+                ['Có chất lỏng chưa rõ nguồn gốc trên lối đi. Em làm gì?', 'Cảnh báo người xung quanh, tránh đi qua và báo giáo viên.', 'Tự lấy giẻ lau rồi vắt vào bồn.', 'Bước qua xem có trơn không.', 'Giữ khu vực an toàn và để người phụ trách quyết định cách xử lý.'],
+                ['Sau giờ học có mẫu thừa. Em làm gì?', 'Báo giáo viên để phân loại đúng nơi theo quy định.', 'Đổ chung vào bồn rửa.', 'Mang mẫu về nhà.', 'Không thải hoặc mang mẫu đi khi chưa được người phụ trách hướng dẫn.'],
+                ['Em nhìn thấy mảnh thủy tinh trên sàn. Em làm gì?', 'Nhắc bạn tránh khu vực và báo giáo viên.', 'Nhặt bằng tay trần rồi bỏ vào rác giấy.', 'Đá ra phía gầm bàn.', 'Tránh vết cắt và nguy cơ nhiễm hóa chất trên mảnh vỡ.']
+            ]],
+            ['Thiết bị điện', 'fire_lamp', 'Cao', ['Bếp điện', 'Máy khuấy', 'Ổ cắm', 'Dây nguồn', 'Tủ sấy'], [
+                ['Em thấy nước gần chỗ kết nối điện. Hành động đúng?', 'Không chạm vào thiết bị và báo giáo viên.', 'Rút phích bằng tay đang ướt.', 'Bật thiết bị để kiểm tra.', 'Tránh nguy cơ điện giật do tiếp xúc với thiết bị ở khu vực ẩm.'],
+                ['Em thấy tia lửa hoặc ngửi mùi khét. Em làm gì?', 'Giữ khoảng cách, báo giáo viên và làm theo hướng dẫn sơ tán.', 'Đổ nước để làm mát.', 'Cúi sát thiết bị để kiểm tra.', 'Không chạm thiết bị đang có dấu hiệu chập điện.'],
+                ['Trước khi dùng, em thấy lớp cách điện bị rách. Em chọn gì?', 'Không sử dụng và báo người phụ trách.', 'Dùng thử trong thời gian ngắn.', 'Cầm trực tiếp phần dây hỏng để kiểm tra.', 'Hư hỏng lớp cách điện cần được người có chuyên môn xử lý.']
+            ]],
+            ['Ghi nhãn & bảo quản', 'gas_leak', 'Trung bình', ['Lọ mất nhãn', 'Lọ mờ chữ', 'Mẫu mới nhận', 'Mẫu cần cất lại', 'Dung dịch không rõ nguồn gốc'], [
+                ['Nhãn không đủ thông tin. Em nên làm gì?', 'Không sử dụng, báo giáo viên kiểm tra.', 'Đoán chất từ màu.', 'Thử nếm mẫu.', 'Không thể xác định hóa chất an toàn bằng cảm quan.'],
+                ['Em thấy bạn định dùng chai nước uống để đựng mẫu. Em làm gì?', 'Nhắc bạn dừng lại và hỏi giáo viên về bình chứa phù hợp.', 'Đồng ý nếu chai được rửa sạch.', 'Chỉ cần nhớ đây không phải nước uống.', 'Dùng bao bì đồ uống để chứa hóa chất dễ gây uống nhầm.'],
+                ['Khi kết thúc buổi học, việc nào đúng?', 'Báo tình trạng của mẫu để giáo viên lưu kho đúng nơi quy định.', 'Để mẫu bất kỳ ở nơi còn chỗ trống.', 'Gộp mẫu thừa với mẫu có cùng màu.', 'Bảo quản theo nhãn và hướng dẫn giúp tránh nhầm lẫn hay phản ứng ngoài ý muốn.']
+            ]]
+        ];
+        const scenes = {
+            acid_splash: '<path d="M155 88v91q0 12 12 12h146q12 0 12-12V88" fill="#123453" stroke="#bae6fd" stroke-width="5"/><path d="M159 139h162v40q0 8-8 8H167q-8 0-8-8z" fill="#38bdf8" opacity=".7"/><circle class="particle" cx="220" cy="120" r="8" fill="#fcd34d"/><circle class="particle" cx="270" cy="130" r="6" fill="#fcd34d"/>',
+            fire_lamp: '<ellipse cx="240" cy="187" rx="83" ry="13" fill="#fb923c" opacity=".38"/><path class="pulse" d="M240 66q14 36 40 59 22 29-8 52-31 24-64-1-28-23-7-53 22-18 39-57z" fill="#fb923c"/><path d="M240 117q42 38 16 55-16 11-31 0-23-17 15-55z" fill="#fef08a"/>',
+            gas_leak: '<path d="M220 89v37l-45 60q-4 8 8 8h114q12 0 8-8l-45-60V89z" fill="#184b62" stroke="#bae6fd" stroke-width="4"/><path d="M190 174h100" stroke="#6ee7b7" stroke-width="15"/><circle class="particle" cx="224" cy="81" r="18" fill="#cbd5e1"/><circle class="particle" cx="252" cy="66" r="22" fill="#94a3b8"/>',
+            alkali_water: '<path d="M115 132v51q0 11 11 11h228q11 0 11-11v-51" fill="#134160" stroke="#bae6fd" stroke-width="4"/><rect x="120" y="152" width="240" height="38" rx="4" fill="#0ea5e9" opacity=".73"/><rect x="224" y="142" width="32" height="18" rx="8" fill="#e2e8f0"/><circle class="particle" cx="212" cy="142" r="7" fill="#fde68a"/><circle class="particle" cx="267" cy="140" r="5" fill="#fde68a"/>',
+            heating_tube: '<g transform="rotate(28 240 115)"><rect x="221" y="40" width="38" height="118" rx="18" fill="#123453" stroke="#bae6fd" stroke-width="4"/><rect x="227" y="117" width="26" height="36" rx="12" fill="#38bdf8"/><circle class="particle" cx="242" cy="118" r="5" fill="#e0f2fe"/></g><rect x="193" y="177" width="85" height="20" rx="8" fill="#64748b"/><path class="pulse" d="M235 139q28 32 0 38-27-6 0-38z" fill="#fb923c"/>',
+            glass_spill: '<ellipse cx="240" cy="189" rx="100" ry="17" fill="#38bdf8" opacity=".48"/><g fill="#e0f2fe" stroke="#64748b" stroke-width="3"><path d="m165 179 37-54 17 59z"/><path d="m220 192 31-36 12 37z"/><path d="m275 184 39-47 15 47z"/></g>'
+        };
+        const $ = id => document.getElementById(id);
+        const text = (id, value) => { $(id).textContent = value; };
+        const node = (tag, value, className) => {
+            const element = document.createElement(tag);
+            if (value !== undefined) element.textContent = value;
+            if (className) element.className = className;
+            return element;
+        };
+        const localBank = groups.flatMap(([category, sceneType, severity, examples, questions], group) => examples.flatMap((chemicalFormula, item) => questions.map(([question, correct, wrong1, wrong2, explanation], index) => ({
+            id: group * 15 + item * 3 + index + 1,
+            category, sceneType, severity, chemicalFormula, title: question,
+            situationDesc: `Tình huống mô phỏng tại bàn thí nghiệm: ${chemicalFormula}.`,
+            options: [{ key: 'A', text: correct }, { key: 'B', text: wrong1 }, { key: 'C', text: wrong2 }],
+            correctKey: 'A', explanation
+        }))));
+        let session = null;
+        let starting = false;
+
+        function shuffle(values) {
+            const result = [...values];
+            for (let i = result.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [result[i], result[j]] = [result[j], result[i]];
+            }
+            return result;
+        }
+
+        function shuffleOptions(scenario) {
+            const options = shuffle(scenario.options).map((option, index) => ({ key: 'ABCD'[index], text: option.text, correct: option.key === scenario.correctKey }));
+            return { ...scenario, options, correctKey: options.find(option => option.correct).key };
+        }
+
+        function validateScenarios(data) {
+            if (!Array.isArray(data)) return [];
+            const ids = new Set();
+            return data.filter(scenario => {
+                if (!scenario || !['number', 'string'].includes(typeof scenario.id) || !String(scenario.id).trim() || ids.has(String(scenario.id))) return false;
+                if (!['category', 'title', 'situationDesc', 'chemicalFormula', 'severity', 'explanation'].every(key => typeof scenario[key] === 'string' && scenario[key].trim())) return false;
+                if (!Object.hasOwn(scenes, scenario.sceneType) || !Array.isArray(scenario.options) || scenario.options.length < 2 || scenario.options.length > 4) return false;
+                if (!scenario.options.every(option => option && typeof option.key === 'string' && option.key.trim() && typeof option.text === 'string' && option.text.trim())) return false;
+                const keys = new Set(scenario.options.map(option => option.key));
+                if (keys.size !== scenario.options.length || !keys.has(scenario.correctKey)) return false;
+                ids.add(String(scenario.id));
+                return true;
+            });
+        }
+
+        async function requestCloud(endpoint, options, readJson) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 3500);
+            try {
+                const response = await fetch(CLOUD_CONFIG.baseUrl.replace(/\/$/, '') + endpoint, { ...options, signal: controller.signal });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                if (readJson) return await response.json();
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        async function getScenarios() {
+            if (CLOUD_CONFIG.baseUrl) {
+                try {
+                    const data = validateScenarios(await requestCloud(CLOUD_CONFIG.scenariosEndpoint, {}, true));
+                    if (data.length >= SESSION_SIZE) return { scenarios: shuffle(data).slice(0, SESSION_SIZE), sourceMode: CLOUD };
+                } catch (err) {
+                    console.warn('Không tải được câu hỏi từ API:', err);
+                }
+            }
+            return { scenarios: shuffle(localBank).slice(0, SESSION_SIZE), sourceMode: LOCAL };
+        }
+
+        function getLocalHistory() {
+            try {
+                const history = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                return Array.isArray(history) ? history.filter(record => record && typeof record === 'object' && !Array.isArray(record)) : [];
+            } catch (err) {
+                return [];
+            }
+        }
+
+        function updateHUD() {
+            text('hud-name', session ? [session.studentName, session.studentClass].filter(Boolean).join(' · ') : 'Chưa nhập');
+            text('hud-progress', `${session?.details.length ?? 0}/${SESSION_SIZE}`);
+            text('hud-score', session?.score ?? 0);
+        }
+
+        function showView(view, focus) {
+            for (const name of ['welcome', 'lab', 'summary']) $(`view-${name}`).hidden = name !== view;
+            if (focus) $(focus).focus({ preventScroll: true });
+            window.scrollTo(0, 0);
+        }
+
+        async function startSession(event) {
+            event.preventDefault();
+            if (starting) return;
+            const studentName = $('input-name').value.trim();
+            $('form-error').hidden = Boolean(studentName);
+            if (!studentName) { $('input-name').focus(); return; }
+            const studentClass = $('input-class').value.trim();
+            starting = true;
+            $('start-button').disabled = true;
+            $('history-button').disabled = true;
+            $('db-status').textContent = 'Đang tải tình huống…';
+            try {
+                const { scenarios, sourceMode } = await getScenarios();
+                session = { studentName, studentClass, sourceMode, scenarios: scenarios.map(shuffleOptions), currentIndex: 0, score: 0, details: [], complete: false };
+                text('db-status', sourceMode);
+                updateHUD();
+                showView('lab');
+                renderCurrentScenario();
+            } finally {
+                starting = false;
+                $('start-button').disabled = false;
+                $('history-button').disabled = false;
+            }
+        }
+
+        function renderScene(scenario, state) {
+            $('stage-shell').dataset.state = state;
+            $('svg-viewport').innerHTML = `<svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg"><rect width="480" height="300" fill="#0b162a"/><path d="M0 200h480v100H0z" fill="#26364d"/><path d="M0 200h480" stroke="#64748b" stroke-width="4"/>${scenes[scenario.sceneType]}<text x="240" y="249" text-anchor="middle" fill="#e2e8f0" font-size="16" font-weight="700"></text></svg>`;
+            $('svg-viewport').querySelector('text').textContent = Array.from(scenario.chemicalFormula).slice(0, 35).join('');
+            text('stage-state', state === 'safe' ? 'Lựa chọn an toàn' : state === 'danger' ? 'Lựa chọn có rủi ro' : 'Quan sát');
+            text('stage-caption', state === 'situation' ? 'Mô phỏng minh họa. Đọc mô tả để chọn cách xử lý.' : 'Xem giải thích để hiểu vì sao lựa chọn này an toàn hoặc có rủi ro.');
+        }
+
+        function renderCurrentScenario() {
+            const scenario = session.scenarios[session.currentIndex];
+            text('lab-progress-text', `Tình huống ${session.currentIndex + 1} / ${SESSION_SIZE}`);
+            $('lab-progress').value = session.details.length;
+            text('stage-code', `Mô phỏng #${String(scenario.id).padStart(3, '0')}`);
+            renderScene(scenario, 'situation');
+            text('q-category', scenario.category);
+            text('q-formula', scenario.chemicalFormula);
+            text('q-severity', `Mức độ: ${scenario.severity}`);
+            $('q-severity').className = `tag ${scenario.severity === 'Cao' ? 'tag-high' : 'tag-medium'}`;
+            text('q-title', scenario.title);
+            text('q-desc', scenario.situationDesc);
+            $('options-list').replaceChildren(...scenario.options.map(option => {
+                const button = node('button', undefined, 'option');
+                button.type = 'button';
+                button.dataset.key = option.key;
+                button.append(node('span', option.key, 'letter'), node('span', option.text));
+                button.addEventListener('click', () => submitAnswer(option.key));
+                return button;
+            }));
+            $('explanation-box').replaceChildren();
+            $('explanation-box').hidden = true;
+            $('btn-next').hidden = true;
+            $('q-title').focus({ preventScroll: true });
+        }
+
+        function submitAnswer(key) {
+            if (!session || session.complete || session.details.length !== session.currentIndex) return;
+            const scenario = session.scenarios[session.currentIndex];
+            const chosen = scenario.options.find(option => option.key === key);
+            if (!chosen) return;
+            const correct = scenario.options.find(option => option.key === scenario.correctKey);
+            const isCorrect = chosen === correct;
+            if (isCorrect) session.score += POINTS_PER_QUESTION;
+            session.details.push({ scenario, chosen, correct, isCorrect });
+            for (const button of $('options-list').children) {
+                button.disabled = true;
+                if (button.dataset.key === correct.key) button.classList.add('correct');
+                else if (button.dataset.key === chosen.key) button.classList.add('wrong');
+            }
+            renderScene(scenario, isCorrect ? 'safe' : 'danger');
+            const feedback = $('explanation-box');
+            feedback.className = `feedback ${isCorrect ? 'safe' : 'danger'}`;
+            feedback.hidden = false;
+            feedback.replaceChildren(node('strong', isCorrect ? `Chính xác (+${POINTS_PER_QUESTION} điểm)` : `Chưa đúng. Đáp án: ${correct.key} — ${correct.text}`), node('div', scenario.explanation));
+            text('btn-next', session.details.length === SESSION_SIZE ? 'Nộp và xem tổng kết' : 'Tình huống tiếp theo');
+            $('btn-next').hidden = false;
+            $('btn-next').focus();
+            $('lab-progress').value = session.details.length;
+            updateHUD();
+        }
+
+        async function nextScenario() {
+            if (!session || session.complete || session.details.length !== session.currentIndex + 1) return;
+            if (session.details.length < SESSION_SIZE) {
+                session.currentIndex++;
+                renderCurrentScenario();
+                window.scrollTo(0, 0);
+                return;
+            }
+            const finished = session;
+            finished.complete = true;
+            const correctCount = finished.details.filter(detail => detail.isCorrect).length;
+            const record = { timestamp: new Date().toLocaleString('vi-VN'), studentName: finished.studentName, studentClass: finished.studentClass, score: finished.score, maxScore: SESSION_SIZE * POINTS_PER_QUESTION, correctCount, wrongCount: SESSION_SIZE - correctCount, sourceMode: finished.sourceMode };
+            let localStatus;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify([record, ...getLocalHistory()].slice(0, 40)));
+                localStatus = 'Đã lưu trên thiết bị.';
+            } catch (err) {
+                localStatus = 'Không thể lưu lịch sử trên thiết bị.';
+            }
+            renderSummary(record);
+            if (!CLOUD_CONFIG.baseUrl || !CLOUD_CONFIG.syncHistory) { text('save-status', localStatus); return; }
+            text('save-status', `${localStatus} Đang đồng bộ…`);
+            let cloudStatus;
+            try {
+                await requestCloud(CLOUD_CONFIG.historyEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(record) });
+                cloudStatus = 'Đã đồng bộ kết quả.';
+            } catch (err) {
+                cloudStatus = 'Chưa đồng bộ được kết quả.';
+            }
+            if (session === finished && !$('result-details').hidden) text('save-status', `${localStatus} ${cloudStatus}`);
+        }
+
+        function appendRow(body, values) {
+            const row = node('tr');
+            row.append(...values.map(value => node('td', value ?? '—')));
+            body.append(row);
+        }
+
+        function emptyRow(body, columns, message) {
+            const row = node('tr');
+            const cell = node('td', message);
+            cell.colSpan = columns;
+            row.append(cell);
+            body.append(row);
+        }
+
+        function renderHistory() {
+            const history = getLocalHistory();
+            const body = $('history-tbody');
+            body.replaceChildren();
+            if (!history.length) emptyRow(body, 5, 'Chưa có lượt luyện tập nào được lưu.');
+            history.forEach(record => appendRow(body, [record.timestamp, [record.studentName, record.studentClass].filter(Boolean).join(' · '), `${record.score ?? 0} / ${record.maxScore ?? SESSION_SIZE * POINTS_PER_QUESTION}`, `${record.correctCount ?? 0} đúng / ${record.wrongCount ?? 0} sai`, record.sourceMode || LOCAL]));
+            $('clear-button').disabled = history.length === 0;
+            return history.length;
+        }
+
+        function renderSummary(record = null) {
+            const count = renderHistory();
+            text('save-status', '');
+            $('result-details').hidden = !record;
+            if (record) {
+                const accuracy = Math.round(record.correctCount / SESSION_SIZE * 100);
+                text('sum-student', [record.studentName, record.studentClass].filter(Boolean).join(' · '));
+                text('sum-score', `${record.score} / ${record.maxScore} điểm`);
+                text('sum-rating', accuracy >= 85 ? 'Nắm vững quy tắc an toàn.' : accuracy >= 65 ? 'Đạt. Hãy xem lại các câu chưa đúng.' : 'Cần luyện tập thêm.');
+                $('result-stats').replaceChildren(...[[record.correctCount, 'Đúng'], [record.wrongCount, 'Sai'], [`${accuracy}%`, 'Chính xác']].map(([value, label]) => {
+                    const metric = node('div', undefined, 'metric');
+                    metric.append(node('strong', value), node('span', label));
+                    return metric;
+                }));
+                const stats = new Map();
+                const wrong = $('wrong-tbody');
+                wrong.replaceChildren();
+                session.details.forEach(({ scenario, chosen, correct, isCorrect }, index) => {
+                    const stat = stats.get(scenario.category) ?? { total: 0, correct: 0 };
+                    stat.total++;
+                    if (isCorrect) stat.correct++;
+                    else appendRow(wrong, [index + 1, scenario.title, `${chosen.key}. ${chosen.text}`, `${correct.key}. ${correct.text} — ${scenario.explanation}`]);
+                    stats.set(scenario.category, stat);
+                });
+                if (!wrong.children.length) emptyRow(wrong, 4, 'Không có câu trả lời sai.');
+                $('cat-breakdown').replaceChildren(...Array.from(stats, ([category, stat]) => {
+                    const row = node('div', undefined, 'category-row');
+                    const progress = node('progress');
+                    progress.max = stat.total;
+                    progress.value = stat.correct;
+                    progress.setAttribute('aria-label', category);
+                    row.append(node('strong', category), node('span', `${stat.correct}/${stat.total} đúng`), progress);
+                    return row;
+                }));
+            } else {
+                text('sum-student', 'Lịch sử luyện tập');
+                text('sum-rating', 'Dữ liệu lưu trên thiết bị này');
+                text('sum-score', `${count} lượt`);
+            }
+            showView('summary', 'sum-student');
+        }
+
+        function updateWelcomeNote() {
+            const count = getLocalHistory().length;
+            text('welcome-history-note', count ? `Đã lưu ${count} lượt trên thiết bị này.` : 'Chưa có lượt luyện tập nào được lưu trên máy.');
+        }
+
+        $('categories').replaceChildren(...groups.map(([name]) => node('li', name)));
+        text('bank-size-num', localBank.length);
+        $('start-form').addEventListener('submit', startSession);
+        $('input-name').addEventListener('input', () => { $('form-error').hidden = true; });
+        $('history-button').addEventListener('click', () => renderSummary());
+        $('btn-next').addEventListener('click', nextScenario);
+        $('exit-button').addEventListener('click', () => {
+            if (!confirm('Thoát lượt này? Kết quả chưa hoàn thành sẽ không được lưu.')) return;
+            session = null;
+            updateHUD();
+            renderSummary();
+        });
+        $('back-button').addEventListener('click', () => {
+            session = null;
+            text('app-status', '');
+            updateHUD();
+            updateWelcomeNote();
+            showView('welcome', 'welcome-title');
+        });
+        $('clear-button').addEventListener('click', () => {
+            if (!confirm('Xóa lịch sử luyện tập trên thiết bị này?')) return;
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+                const count = renderHistory();
+                if ($('result-details').hidden) text('sum-score', `${count} lượt`);
+                else text('save-status', 'Đã xóa lịch sử trên thiết bị.');
+                text('app-status', 'Đã xóa lịch sử trên thiết bị.');
+            } catch (err) {
+                text('app-status', 'Không thể xóa lịch sử trên thiết bị.');
+            }
+        });
+        updateWelcomeNote();
+    </script>
+</body>
+</html>
