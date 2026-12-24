@@ -606,6 +606,7 @@
     <script>
         const BASE_URL = "https://hvlab.onrender.com";
         const API_URL = `${BASE_URL}/api/chemicals`;
+        const SEARCH_API_URL = `${API_URL}/search`;
         const AI_QUIZ_URL = `${BASE_URL}/api/ai-quiz`;
 
         let allChemicalsCache = [];
@@ -1207,7 +1208,7 @@
 
         async function loadChemicalInfo() {
             const params = new URLSearchParams(window.location.search);
-            const chemId = params.get("id");
+            const chemId = (params.get("id") || "").trim();
             const queryParam = (params.get("q") || "").trim();
 
             if (!chemId) {
@@ -1234,6 +1235,24 @@
             }
         }
 
+        async function fetchChemicalsForSearch(rawInput) {
+            // Thử API tìm kiếm trên server trước (nếu main.py đã thêm /api/chemicals/search)
+            try {
+                const searchRes = await fetch(`${SEARCH_API_URL}?q=${encodeURIComponent(rawInput)}`);
+                if (searchRes.ok) {
+                    const serverMatches = await searchRes.json();
+                    if (Array.isArray(serverMatches)) return serverMatches;
+                }
+            } catch (_) {}
+
+            if (allChemicalsCache.length === 0) {
+                const res = await fetch(API_URL);
+                if (!res.ok) throw new Error("Lỗi tải danh sách");
+                allChemicalsCache = await res.json();
+            }
+            return allChemicalsCache;
+        }
+
         async function searchChemical() {
             const rawInput = document.getElementById("manualSearchInput").value.trim().replace(/^#/, "");
             if (!rawInput) return;
@@ -1245,17 +1264,16 @@
             showLoadingPopup(`Đang tìm "${rawInput}"...`);
 
             try {
-                if (allChemicalsCache.length === 0) {
-                    const res = await fetch(API_URL);
-                    if (!res.ok) throw new Error("Lỗi tải danh sách");
-                    allChemicalsCache = await res.json();
+                const pool = await fetchChemicalsForSearch(rawInput);
+                if (allChemicalsCache.length === 0 && pool.length > 0) {
+                    allChemicalsCache = pool;
                 }
 
                 const keyword = normalizeChemQuery(rawInput);
                 const keywordCompact = keyword.replace(/\s+/g, "");
 
-                const exact = allChemicalsCache.find(c => {
-                    const idMatch = c.id && c.id.toLowerCase() === rawInput.toLowerCase();
+                const exact = pool.find(c => {
+                    const idMatch = c.id && String(c.id).toLowerCase() === rawInput.toLowerCase();
                     const formulaNorm = normalizeChemQuery(c.formula);
                     const nameNorm = normalizeChemQuery(c.name);
                     return idMatch ||
@@ -1269,9 +1287,9 @@
                     return;
                 }
 
-                const matches = allChemicalsCache.filter(c =>
+                const matches = pool.filter(c =>
                     matchesChemical(c, rawInput) ||
-                    (c.id && c.id.toLowerCase().includes(rawInput.toLowerCase()))
+                    (c.id && String(c.id).toLowerCase().includes(rawInput.toLowerCase()))
                 );
 
                 hideLoadingPopup();
@@ -1280,7 +1298,7 @@
                     showChemicalDetail(matches[0]);
                 } else if (matches.length > 1) {
                     multiList.innerHTML = matches.map(c => `
-                        <div onclick="selectFromList('${c.id}')" class="liquid-ripple px-4 py-3 hover:bg-emerald-50/85 cursor-pointer flex items-center justify-between transition">
+                        <div onclick="selectFromList('${String(c.id).replace(/'/g, "\\'")}')" class="liquid-ripple px-4 py-3 hover:bg-emerald-50/85 cursor-pointer flex items-center justify-between transition">
                             <div>
                                 <span class="font-bold text-slate-800 text-sm">${c.name}</span>
                                 <span class="ml-2 font-mono text-xs text-emerald-700 font-semibold">(${c.formula})</span>
@@ -1299,7 +1317,7 @@
         }
 
         function selectFromList(id) {
-            const found = allChemicalsCache.find(c => c.id === id);
+            const found = allChemicalsCache.find(c => String(c.id) === String(id));
             if (found) showChemicalDetail(found);
         }
 
