@@ -7,6 +7,223 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        /* ============ MAX LIQUID GLASS + MOTION SYSTEM ============ */
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.56);
+            --glass-bg-strong: rgba(255, 255, 255, 0.78);
+            --glass-border: rgba(255, 255, 255, 0.88);
+            --liquid-shadow:
+                0 24px 60px rgba(6, 78, 59, 0.16),
+                0 4px 16px rgba(15, 23, 42, 0.06),
+                inset 0 2px 0 rgba(255, 255, 255, 0.96),
+                inset 0 -2px 10px rgba(16, 185, 129, 0.14);
+        }
+
+        html, body {
+            overflow-x: hidden;
+        }
+
+        body.liquid-body {
+            position: relative;
+            background:
+                radial-gradient(960px 640px at 10% 6%, rgba(52, 211, 153, 0.42), transparent 60%),
+                radial-gradient(820px 600px at 92% 16%, rgba(20, 184, 166, 0.34), transparent 60%),
+                radial-gradient(880px 640px at 76% 94%, rgba(14, 165, 233, 0.25), transparent 62%),
+                linear-gradient(150deg, #e6fff5 0%, #effcf6 48%, #dff4ff 100%);
+            background-attachment: fixed;
+        }
+
+        /* Lớp vân sáng khúc xạ (caustics) trôi liên tục */
+        .caustics-layer {
+            position: fixed;
+            inset: -25%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.45;
+            background:
+                repeating-conic-gradient(
+                    from 0deg at 50% 50%,
+                    rgba(255, 255, 255, 0.18) 0deg 14deg,
+                    transparent 14deg 36deg
+                );
+            filter: blur(42px);
+            animation: causticSpin 36s linear infinite;
+            mix-blend-mode: overlay;
+        }
+
+        .bg-orbs {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .blob {
+            position: absolute;
+            filter: blur(56px);
+            opacity: 0.68;
+            will-change: transform, border-radius;
+        }
+
+        .blob-1 {
+            width: 460px;
+            height: 460px;
+            top: -130px;
+            left: -100px;
+            background: linear-gradient(135deg, #34d399, #059669, #a7f3d0);
+            animation: morphBlobA 14s ease-in-out infinite alternate;
+        }
+
+        .blob-2 {
+            width: 410px;
+            height: 410px;
+            top: 20%;
+            right: -120px;
+            background: linear-gradient(135deg, #2dd4bf, #0f766e, #67e8f9);
+            animation: morphBlobB 17s ease-in-out infinite alternate;
+        }
+
+        .blob-3 {
+            width: 390px;
+            height: 390px;
+            bottom: -140px;
+            left: 22%;
+            background: linear-gradient(135deg, #6ee7b7, #0284c7, #bbf7d0);
+            animation: morphBlobC 19s ease-in-out infinite alternate;
+        }
+
+        .blob-4 {
+            width: 260px;
+            height: 260px;
+            top: 56%;
+            left: 62%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.85), rgba(52, 211, 153, 0.25));
+            animation: driftPulse 11s ease-in-out infinite alternate;
+        }
+
+        @keyframes causticSpin {
+            to { transform: rotate(360deg) scale(1.12); }
+        }
+
+        @keyframes morphBlobA {
+            0%   { border-radius: 42% 58% 65% 35% / 45% 38% 62% 55%; transform: translate3d(0, 0, 0) scale(1); }
+            50%  { border-radius: 63% 37% 41% 59% / 56% 62% 38% 44%; transform: translate3d(42px, 28px, 0) scale(1.12); }
+            100% { border-radius: 36% 64% 53% 47% / 42% 55% 45% 58%; transform: translate3d(18px, -24px, 0) scale(0.96); }
+        }
+
+        @keyframes morphBlobB {
+            0%   { border-radius: 55% 45% 36% 64% / 48% 60% 40% 52%; transform: translate3d(0, 0, 0) rotate(0deg); }
+            100% { border-radius: 38% 62% 60% 40% / 62% 35% 65% 38%; transform: translate3d(-46px, 34px, 0) rotate(22deg); }
+        }
+
+        @keyframes morphBlobC {
+            0%   { border-radius: 48% 52% 62% 38% / 38% 54% 46% 62%; transform: translate3d(0, 0, 0) scale(1); }
+            100% { border-radius: 64% 36% 40% 60% / 58% 42% 58% 42%; transform: translate3d(36px, -34px, 0) scale(1.14); }
+        }
+
+        @keyframes driftPulse {
+            0%   { transform: translate3d(0, 0, 0) scale(0.9); opacity: 0.4; }
+            100% { transform: translate3d(-32px, -26px, 0) scale(1.22); opacity: 0.75; }
+        }
+
+        /* Header kính lỏng phát sáng nhẹ */
+        .liquid-header {
+            background: linear-gradient(120deg, rgba(11, 92, 44, 0.84), rgba(4, 120, 87, 0.76), rgba(6, 78, 59, 0.86));
+            background-size: 200% 200%;
+            animation: headerFlow 10s ease-in-out infinite alternate;
+            backdrop-filter: blur(26px) saturate(185%);
+            -webkit-backdrop-filter: blur(26px) saturate(185%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.32);
+            box-shadow: 0 14px 36px rgba(6, 78, 59, 0.25), inset 0 1.5px 0 rgba(255, 255, 255, 0.42);
+        }
+
+        @keyframes headerFlow {
+            0%   { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        /* Thẻ Liquid Glass + vệt sáng specular sweep */
+        .glass-panel, .glass-panel-amber, .glass-panel-red {
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(28px) saturate(195%);
+            -webkit-backdrop-filter: blur(28px) saturate(195%);
+            transform-style: preserve-3d;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease, border-color 0.32s ease;
+        }
+
+        .glass-panel {
+            background: linear-gradient(145deg, var(--glass-bg-strong), var(--glass-bg));
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--liquid-shadow);
+        }
+
+        .glass-panel::before, .glass-panel-amber::before, .glass-panel-red::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.48) 46%, rgba(167, 243, 208, 0.22) 52%, transparent 74%);
+            transform: translateX(-140%);
+            transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 1;
+        }
+
+        .glass-panel:hover::before, .glass-panel-amber:hover::before, .glass-panel-red:hover::before {
+            transform: translateX(140%);
+        }
+
+        .glass-panel > *, .glass-panel-amber > *, .glass-panel-red > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        .glass-panel-amber {
+            background: linear-gradient(145deg, rgba(255, 251, 235, 0.86), rgba(254, 243, 199, 0.56));
+            border: 1.5px solid rgba(251, 191, 36, 0.62);
+            box-shadow: 0 22px 52px rgba(180, 83, 9, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.95);
+        }
+
+        .glass-panel-red {
+            background: linear-gradient(145deg, rgba(254, 242, 242, 0.88), rgba(254, 226, 226, 0.58));
+            border: 1.5px solid rgba(248, 113, 113, 0.58);
+            box-shadow: 0 22px 52px rgba(185, 28, 28, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.95);
+        }
+
+        .glass-tile {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.54));
+            backdrop-filter: blur(16px) saturate(170%);
+            -webkit-backdrop-filter: blur(16px) saturate(170%);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 8px 22px rgba(6, 78, 59, 0.08), inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+        }
+
+        .glass-tile:hover {
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 14px 30px rgba(6, 78, 59, 0.14), inset 0 1.5px 0 #ffffff;
+        }
+
+        /* Ripple giọt nước khi bấm nút */
+        .liquid-ripple {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ripple-wave {
+            position: absolute;
+            border-radius: 9999px;
+            transform: scale(0);
+            background: rgba(255, 255, 255, 0.55);
+            pointer-events: none;
+            animation: rippleExpand 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes rippleExpand {
+            to { transform: scale(3.6); opacity: 0; }
+        }
+
         /* Hiệu ứng đóng/mở mượt cho Popup Loading & Lightbox xem ảnh */
         .loading-backdrop {
             opacity: 0;
@@ -20,9 +237,9 @@
             pointer-events: auto;
         }
         .loading-card {
-            transform: scale(0.88) translateY(20px);
+            transform: scale(0.86) translateY(24px);
             opacity: 0;
-            transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease;
+            transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease;
         }
         .loading-backdrop.active .loading-card {
             transform: scale(1) translateY(0);
@@ -34,24 +251,24 @@
         @keyframes orbitCounter { to { transform: rotate(-360deg); } }
         @keyframes flaskFloat {
             0%, 100% { transform: translateY(0) rotate(0deg); }
-            50% { transform: translateY(-4px) rotate(4deg); }
+            50% { transform: translateY(-5px) rotate(6deg); }
         }
         @keyframes bubbleRise {
-            0% { transform: translateY(6px) scale(0.6); opacity: 0; }
+            0% { transform: translateY(7px) scale(0.5); opacity: 0; }
             50% { opacity: 1; }
-            100% { transform: translateY(-14px) scale(1.1); opacity: 0; }
+            100% { transform: translateY(-16px) scale(1.2); opacity: 0; }
         }
         @keyframes shimmerSlide {
             0% { transform: translateX(-100%); }
             100% { transform: translateX(220%); }
         }
         @keyframes contentFadeUp {
-            from { opacity: 0; transform: translateY(14px); }
-            to { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; transform: translateY(18px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
         @keyframes pulseRing {
-            0% { transform: scale(0.85); opacity: 0.7; }
-            100% { transform: scale(1.55); opacity: 0; }
+            0% { transform: scale(0.85); opacity: 0.8; }
+            100% { transform: scale(1.65); opacity: 0; }
         }
 
         .ring-cw { animation: orbitClockwise 1.8s linear infinite; }
@@ -65,7 +282,7 @@
             position: absolute;
             inset: 0;
             width: 55%;
-            background: linear-gradient(90deg, transparent, #10b981, #0b5c2c, transparent);
+            background: linear-gradient(90deg, transparent, #34d399, #0b5c2c, transparent);
             animation: shimmerSlide 1.25s ease-in-out infinite;
         }
         .ai-pulse-ring::before {
@@ -77,10 +294,10 @@
             animation: pulseRing 1.5s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;
         }
         .fade-up-enter {
-            animation: contentFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: contentFadeUp 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
-        /* Biểu tượng hình thoi đỏ chuẩn GHS trong danh sách Cảnh báo */
+        /* Biểu tượng hình thoi đỏ chuẩn GHS */
         .ghs-diamond-lg {
             width: 44px;
             height: 44px;
@@ -92,28 +309,68 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            box-shadow: 0 3px 8px rgba(220, 38, 38, 0.16);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        li:hover .ghs-diamond-lg {
+            transform: rotate(135deg) scale(1.06);
+        }
+        li:hover .ghs-diamond-lg i {
+            transform: rotate(-135deg);
         }
         .ghs-diamond-lg i {
             transform: rotate(-45deg);
             color: #111827;
             font-size: 18px;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .caustics-layer, .blob, .liquid-header, .ring-cw, .ring-ccw, .flask-anim, .bubble-1, .bubble-2, .bubble-3, .ai-pulse-ring::before {
+                animation: none !important;
+            }
+            .glass-panel, .glass-panel-amber, .glass-panel-red, .glass-tile, .ripple-wave {
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+
+        @media print {
+            .caustics-layer, .bg-orbs, #loadingPopup, #imgLightbox, #videoSection, .ripple-wave { display: none !important; }
+            body.liquid-body { background: #fff !important; }
+            .glass-panel, .glass-panel-amber, .glass-panel-red, .glass-tile, .liquid-header {
+                background: #fff !important;
+                backdrop-filter: none !important;
+                box-shadow: none !important;
+                border-color: #cbd5e1 !important;
+                color: #000 !important;
+                transform: none !important;
+            }
         }
     </style>
 </head>
-<body class="bg-slate-50 min-h-screen flex flex-col font-sans text-slate-800">
+<body class="liquid-body min-h-screen flex flex-col font-sans text-slate-800">
 
-    <!-- 1. POPUP LOADING PHÒNG LAB (HIỆU ỨNG KHI QUÉT QR / TÌM KIẾM) -->
-    <div id="loadingPopup" class="loading-backdrop active fixed inset-0 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-        <div class="loading-card bg-white rounded-3xl shadow-2xl border border-emerald-100 px-8 py-7 flex flex-col items-center text-center max-w-xs w-full relative overflow-hidden">
-            <div class="absolute -top-10 -right-10 w-28 h-28 bg-emerald-100/60 rounded-full blur-2xl pointer-events-none"></div>
-            <div class="absolute -bottom-10 -left-10 w-28 h-28 bg-emerald-50 rounded-full blur-2xl pointer-events-none"></div>
+    <!-- NỀN LIQUID BLOBS + CAUSTICS -->
+    <div class="caustics-layer" aria-hidden="true"></div>
+    <div class="bg-orbs" aria-hidden="true">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+        <div class="blob blob-4"></div>
+    </div>
+
+    <!-- 1. POPUP LOADING PHÒNG LAB -->
+    <div id="loadingPopup" class="loading-backdrop active fixed inset-0 bg-slate-900/35 backdrop-blur-md flex items-center justify-center z-50 p-4">
+        <div class="loading-card glass-panel rounded-3xl px-8 py-7 flex flex-col items-center text-center max-w-xs w-full relative overflow-hidden">
+            <div class="absolute -top-10 -right-10 w-28 h-28 bg-emerald-200/60 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-10 -left-10 w-28 h-28 bg-teal-100/70 rounded-full blur-2xl pointer-events-none"></div>
 
             <div class="relative w-24 h-24 flex items-center justify-center mb-4">
                 <div class="absolute inset-0 rounded-full border-[3.5px] border-emerald-100 border-t-[#0b5c2c] border-r-emerald-500 ring-cw"></div>
                 <div class="absolute inset-3 rounded-full border-[2.5px] border-emerald-50 border-b-emerald-500 border-l-[#0b5c2c] ring-ccw"></div>
                 
-                <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-50 to-emerald-100/80 text-[#0b5c2c] flex items-center justify-center shadow-inner">
+                <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-50 to-emerald-100/90 text-[#0b5c2c] flex items-center justify-center shadow-inner border border-white/80">
                     <i class="fa-solid fa-flask text-2xl flask-anim"></i>
                     <span class="absolute top-1.5 left-3.5 w-1.5 h-1.5 rounded-full bg-emerald-500 bubble-1"></span>
                     <span class="absolute top-2 right-3.5 w-2 h-2 rounded-full bg-[#0b5c2c] bubble-2"></span>
@@ -121,32 +378,32 @@
                 </div>
             </div>
 
-            <span class="px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-emerald-50 text-[#0b5c2c] border border-emerald-200 mb-2">
+            <span class="px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-emerald-100/85 text-[#0b5c2c] border border-emerald-200/80 mb-2">
                 THCS Hùng Vương Lab
             </span>
             <h3 class="font-extrabold text-slate-800 text-base">Đang phân tích mã QR...</h3>
-            <p id="loadingPopupText" class="text-xs text-slate-500 mt-1">Đang tải hồ sơ an toàn hóa chất</p>
+            <p id="loadingPopupText" class="text-xs text-slate-600 mt-1">Đang tải hồ sơ an toàn hóa chất</p>
 
-            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden relative mt-5 progress-shimmer"></div>
+            <div class="w-full h-1.5 bg-white/75 rounded-full overflow-hidden relative mt-5 progress-shimmer border border-emerald-100"></div>
         </div>
     </div>
 
     <!-- 2. POPUP PHÓNG TO HÌNH ẢNH CẢNH BÁO -->
-    <div id="imgLightbox" onclick="closeImageLightbox()" class="loading-backdrop fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-        <div class="loading-card relative max-w-2xl w-full bg-white p-3 rounded-2xl shadow-2xl" onclick="event.stopPropagation()">
-            <button onclick="closeImageLightbox()" class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center shadow-lg transition">
+    <div id="imgLightbox" onclick="closeImageLightbox()" class="loading-backdrop fixed inset-0 bg-slate-900/75 backdrop-blur-md flex items-center justify-center z-50 p-4">
+        <div class="loading-card relative max-w-2xl w-full glass-panel p-3.5 rounded-3xl" onclick="event.stopPropagation()">
+            <button onclick="closeImageLightbox()" class="liquid-ripple absolute -top-3 -right-3 w-8 h-8 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center shadow-lg transition border border-white/50">
                 <i class="fa-solid fa-xmark"></i>
             </button>
-            <img id="lightboxImg" src="" alt="Hình ảnh cảnh báo" class="w-full max-h-[78vh] object-contain rounded-xl bg-slate-50">
-            <p id="lightboxCaption" class="text-center text-xs font-bold text-slate-600 mt-2 py-1">Hình ảnh cảnh báo an toàn hóa chất</p>
+            <img id="lightboxImg" src="" alt="Hình ảnh cảnh báo" class="w-full max-h-[78vh] object-contain rounded-2xl bg-white/85">
+            <p id="lightboxCaption" class="text-center text-xs font-bold text-slate-700 mt-2 py-1">Hình ảnh cảnh báo an toàn hóa chất</p>
         </div>
     </div>
 
-    <!-- 3. HEADER FULL SCREEN -->
-    <header class="bg-[#0b5c2c] text-white shadow-md w-full">
+    <!-- 3. HEADER LIQUID GLASS -->
+    <header class="liquid-header text-white sticky top-0 z-30 w-full">
         <div class="w-full px-6 md:px-10 py-4 flex items-center justify-between">
             <div class="flex items-center space-x-3">
-                <div class="bg-white/20 p-2.5 rounded-lg flex items-center justify-center">
+                <div class="bg-white/20 border border-white/35 p-2.5 rounded-xl flex items-center justify-center shadow-inner flask-anim">
                     <i class="fa-solid fa-flask text-xl text-white"></i>
                 </div>
                 <div>
@@ -155,77 +412,77 @@
                 </div>
             </div>
 
-            <button onclick="showManualSearchModal()" class="text-xs bg-white/15 hover:bg-white/25 text-white px-3.5 py-2 rounded-xl font-semibold transition flex items-center gap-1.5">
+            <button onclick="showManualSearchModal()" class="liquid-ripple text-xs bg-white/15 hover:bg-white/28 border border-white/35 text-white px-4 py-2 rounded-xl font-semibold transition flex items-center gap-1.5 backdrop-blur-md shadow-sm">
                 <i class="fa-solid fa-magnifying-glass"></i> <span class="hidden sm:inline">Tra cứu chất khác</span>
             </button>
         </div>
     </header>
 
-    <!-- 4. MAIN CONTAINER FULL SCREEN -->
-    <main class="flex-1 w-full px-4 sm:px-8 md:px-12 py-6 flex flex-col">
+    <!-- 4. MAIN CONTAINER -->
+    <main class="relative z-10 flex-1 w-full px-4 sm:px-8 md:px-12 py-6 flex flex-col">
 
         <!-- Trạng thái lỗi / Tìm kiếm thủ công -->
-        <div id="errorBox" class="hidden flex-1 w-full bg-white rounded-2xl shadow-sm border border-red-100 p-8 flex flex-col items-center justify-center text-center fade-up-enter">
-            <div class="w-16 h-16 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-4">
+        <div id="errorBox" class="hidden flex-1 w-full glass-panel tilt-card rounded-3xl p-8 flex flex-col items-center justify-center text-center fade-up-enter">
+            <div class="w-16 h-16 rounded-2xl bg-red-100/85 border border-red-200 text-red-500 flex items-center justify-center mx-auto mb-4 shadow-sm">
                 <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
             </div>
             <h2 id="errorTitle" class="font-bold text-slate-800 text-xl mb-1">Không tìm thấy dữ liệu hóa chất</h2>
-            <p id="errorDesc" class="text-sm text-slate-400 mb-6">Nhập tên hóa chất, công thức (VD: HCl, H2SO4, NaOH) hoặc mã ID để tra cứu:</p>
+            <p id="errorDesc" class="text-sm text-slate-600 mb-6">Nhập tên hóa chất, công thức (VD: HCl, H2SO4, NaOH) hoặc mã ID để tra cứu:</p>
             
             <div class="flex w-full max-w-lg mx-auto gap-2.5">
                 <input type="text" id="manualSearchInput"
                     placeholder="Nhập tên, công thức (VD: HCl, H2SO4) hoặc mã ID..."
                     onkeydown="if(event.key === 'Enter') searchChemical()"
-                    class="flex-1 px-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    class="flex-1 px-4 py-2.5 text-sm bg-white/85 border border-emerald-200/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 backdrop-blur-sm">
                 <button onclick="searchChemical()"
-                    class="bg-[#0b5c2c] hover:bg-[#094a23] text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition">
+                    class="liquid-ripple bg-gradient-to-br from-emerald-500 to-[#065f46] hover:brightness-105 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition shadow-md border border-white/30">
                     Tìm
                 </button>
             </div>
 
             <div id="multiMatchBox" class="hidden w-full max-w-lg mx-auto mt-6 text-left">
-                <p class="text-xs font-bold text-slate-400 uppercase mb-2">Chọn hóa chất trong kho:</p>
-                <div id="multiMatchList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50 max-h-64 overflow-y-auto"></div>
+                <p class="text-xs font-bold text-slate-500 uppercase mb-2">Chọn hóa chất trong kho:</p>
+                <div id="multiMatchList" class="divide-y divide-emerald-100/80 border border-white/80 rounded-2xl overflow-hidden bg-white/75 backdrop-blur-md max-h-64 overflow-y-auto shadow-sm"></div>
             </div>
         </div>
 
-        <!-- NỘI DUNG CHI TIẾT HÓA CHẤT KHI QUÉT QR HỢP LỆ -->
+        <!-- NỘI DUNG CHI TIẾT HÓA CHẤT -->
         <div id="chemContent" class="hidden flex-1 w-full flex flex-col gap-6 fade-up-enter">
             
             <!-- Thẻ tiêu đề hóa chất -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8">
+            <div class="glass-panel tilt-card rounded-3xl p-6 md:p-8">
                 <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
                     <div>
-                        <span id="chemIdBadge" class="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider">#ID</span>
-                        <h2 id="chemName" class="text-2xl md:text-4xl font-extrabold text-slate-800 mt-1">Tên Hóa Chất</h2>
+                        <span id="chemIdBadge" class="inline-block px-3 py-1 rounded-full text-xs font-mono font-bold text-[#065f46] bg-emerald-100/90 border border-emerald-200/90 uppercase tracking-wider">#ID</span>
+                        <h2 id="chemName" class="text-2xl md:text-4xl font-extrabold text-[#064e3b] mt-2 tracking-tight">Tên Hóa Chất</h2>
                     </div>
                     <div id="chemSafetyBadge"></div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-slate-100 text-sm">
-                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                        <span class="block text-xs font-bold text-slate-400 uppercase">CÔNG THỨC HÓA HỌC</span>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-emerald-900/10 text-sm">
+                    <div class="glass-tile p-4 rounded-2xl">
+                        <span class="block text-xs font-bold text-slate-500 uppercase">CÔNG THỨC HÓA HỌC</span>
                         <span id="chemFormula" class="font-mono font-bold text-emerald-700 text-xl mt-1 block">---</span>
                     </div>
-                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                        <span class="block text-xs font-bold text-slate-400 uppercase">SỐ CAS</span>
-                        <span id="chemCas" class="font-mono font-semibold text-slate-700 text-lg mt-1 block">---</span>
+                    <div class="glass-tile p-4 rounded-2xl">
+                        <span class="block text-xs font-bold text-slate-500 uppercase">SỐ CAS</span>
+                        <span id="chemCas" class="font-mono font-semibold text-slate-800 text-lg mt-1 block">---</span>
                     </div>
-                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                        <span class="block text-xs font-bold text-slate-400 uppercase">NHÀ SẢN XUẤT</span>
-                        <span id="chemManufacturer" class="font-semibold text-slate-700 text-lg mt-1 block">---</span>
+                    <div class="glass-tile p-4 rounded-2xl">
+                        <span class="block text-xs font-bold text-slate-500 uppercase">NHÀ SẢN XUẤT</span>
+                        <span id="chemManufacturer" class="font-semibold text-slate-800 text-lg mt-1 block">---</span>
                     </div>
                 </div>
             </div>
 
-            <!-- 3 CỘT CHUẨN YÊU CẦU CÔ GIÁO: ĐẶC TÍNH VẬT LÝ/HÓA HỌC - CẢNH BÁO (DANH SÁCH HÌNH ẢNH & BIỂU TƯỢNG) - HƯỚNG DẪN SƠ CỨU KHẨN CẤP -->
+            <!-- 3 CỘT CHUẨN LIQUID GLASS -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 
                 <!-- CỘT 1: ĐẶC TÍNH VẬT LÝ / HÓA HỌC -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-7 flex flex-col">
-                    <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
-                        <h3 class="text-xs md:text-sm font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <div class="glass-panel tilt-card rounded-3xl p-6 md:p-7 flex flex-col">
+                    <div class="flex items-center justify-between pb-3 mb-4 border-b border-emerald-900/10">
+                        <h3 class="text-xs md:text-sm font-extrabold text-[#064e3b] uppercase tracking-wider flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-100/95 text-emerald-700 flex items-center justify-center border border-white">
                                 <i class="fa-solid fa-atom"></i>
                             </span>
                             TÍNH CHẤT VẬT LÝ / HÓA HỌC
@@ -234,31 +491,28 @@
                     <ul id="chemPropertiesList" class="space-y-2.5 text-sm md:text-base text-slate-700 leading-relaxed flex-1"></ul>
                 </div>
 
-                <!-- CỘT 2: CẢNH BÁO (DANH SÁCH KẾT HỢP HÌNH ẢNH + BIỂU TƯỢNG GHS + LƯU Ý) -->
-                <div class="bg-amber-50/70 rounded-2xl shadow-sm border-2 border-amber-200/90 p-6 md:p-7 flex flex-col">
-                    <div class="flex items-center justify-between pb-3 mb-4 border-b border-amber-200/80">
+                <!-- CỘT 2: CẢNH BÁO -->
+                <div class="glass-panel-amber tilt-card rounded-3xl p-6 md:p-7 flex flex-col">
+                    <div class="flex items-center justify-between pb-3 mb-4 border-b border-amber-300/60">
                         <h3 class="text-xs md:text-sm font-extrabold text-amber-900 uppercase tracking-wider flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center shadow-sm">
+                            <span class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm">
                                 <i class="fa-solid fa-triangle-exclamation"></i>
                             </span>
                             CẢNH BÁO
                         </h3>
-                        <span class="text-[11px] font-bold bg-white text-amber-800 px-2.5 py-0.5 rounded-full border border-amber-300 shadow-sm">
+                        <span class="text-[11px] font-bold bg-white/85 text-amber-800 px-2.5 py-0.5 rounded-full border border-amber-300/80 shadow-sm">
                             Biểu tượng & Hình ảnh
                         </span>
                     </div>
 
-                    <!-- DANH SÁCH THỐNG NHẤT: GỒM CÁC THẺ HÌNH ẢNH + BIỂU TƯỢNG CẢNH BÁO + DÒNG LƯU Ý -->
-                    <ul id="chemWarningUnifiedList" class="space-y-3 flex-1">
-                        <!-- Render tự động bằng JS -->
-                    </ul>
+                    <ul id="chemWarningUnifiedList" class="space-y-3 flex-1"></ul>
                 </div>
 
                 <!-- CỘT 3: HƯỚNG DẪN SƠ CỨU KHẨN CẤP -->
-                <div class="bg-red-50/80 rounded-2xl shadow-sm border-2 border-red-200/90 p-6 md:p-7 flex flex-col">
-                    <div class="flex items-center justify-between pb-3 mb-4 border-b border-red-200/80">
+                <div class="glass-panel-red tilt-card rounded-3xl p-6 md:p-7 flex flex-col">
+                    <div class="flex items-center justify-between pb-3 mb-4 border-b border-red-300/60">
                         <h3 class="text-xs md:text-sm font-extrabold text-red-700 uppercase tracking-wider flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-lg bg-red-600 text-white flex items-center justify-center shadow-sm">
+                            <span class="w-8 h-8 rounded-xl bg-red-600 text-white flex items-center justify-center shadow-sm">
                                 <i class="fa-solid fa-kit-medical"></i>
                             </span>
                             HƯỚNG DẪN SƠ CỨU KHẨN CẤP
@@ -269,9 +523,9 @@
 
             </div>
 
-            <!-- KHUNG VIDEO CUSTOM ĐỒNG BỘ TÔNG MÀU CHỦ ĐẠO (#0b5c2c) -->
-            <div id="videoSection" class="hidden bg-white rounded-2xl shadow-md border-2 border-[#0b5c2c]/20 overflow-hidden">
-                <div class="bg-gradient-to-r from-[#0b5c2c] to-emerald-700 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- KHUNG VIDEO CUSTOM LIQUID GLASS -->
+            <div id="videoSection" class="hidden glass-panel rounded-3xl overflow-hidden">
+                <div class="liquid-header text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
                         <div class="flex items-center gap-1.5">
                             <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 animate-pulse"></span>
@@ -281,32 +535,32 @@
                             <i class="fa-solid fa-clapperboard text-emerald-200"></i>
                             <h3 class="text-xs md:text-sm font-bold uppercase tracking-wider">VIDEO HƯỚNG DẪN SỬ DỤNG & THAO TÁC AN TOÀN</h3>
                         </div>
-                        <span id="videoPlatformBadge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 text-emerald-100">
+                        <span id="videoPlatformBadge" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 text-emerald-100 border border-white/25">
                             Video
                         </span>
                     </div>
 
                     <a id="rawVideoLink" href="#" target="_blank" rel="noopener noreferrer"
-                        class="text-xs bg-white/15 hover:bg-white/25 text-white px-3.5 py-1.5 rounded-xl font-semibold transition flex items-center gap-1.5">
+                        class="liquid-ripple text-xs bg-white/15 hover:bg-white/28 border border-white/30 text-white px-3.5 py-1.5 rounded-xl font-semibold transition flex items-center gap-1.5">
                         <i class="fa-solid fa-up-right-from-square text-[11px]"></i> Mở link gốc
                     </a>
                 </div>
 
-                <div class="p-3 sm:p-5 bg-gradient-to-b from-emerald-950/5 to-slate-100/70">
-                    <div class="max-w-4xl mx-auto rounded-xl overflow-hidden shadow-lg border-2 border-[#0b5c2c]/30 bg-slate-950 aspect-video relative" id="videoFrameWrapper"></div>
+                <div class="p-3 sm:p-5 bg-white/35">
+                    <div class="max-w-4xl mx-auto rounded-2xl overflow-hidden shadow-xl border border-white/70 bg-slate-950 aspect-video relative" id="videoFrameWrapper"></div>
                 </div>
             </div>
 
-            <!-- MỤC CÂU HỎI TƯƠNG TÁC VỚI AI (BỘ 5 CÂU HỎI TỪ RENDER AI) -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+            <!-- MỤC CÂU HỎI TƯƠNG TÁC VỚI AI -->
+            <div class="glass-panel tilt-card rounded-3xl p-6 md:p-8">
                 <div class="flex flex-wrap items-start justify-between gap-4 mb-5">
                     <div>
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-8 h-8 rounded-lg bg-[#0b5c2c] text-white flex items-center justify-center text-sm">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0b5c2c] to-emerald-500 text-white flex items-center justify-center text-sm shadow-sm border border-white/35 ai-pulse-ring relative">
                                 <i class="fa-solid fa-robot"></i>
                             </span>
-                            <h3 class="text-lg md:text-xl font-extrabold text-slate-800">Câu hỏi tương tác với AI</h3>
-                            <span id="aiEngineBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-[#0b5c2c] border border-emerald-200">
+                            <h3 class="text-lg md:text-xl font-extrabold text-[#064e3b]">Câu hỏi tương tác với AI</h3>
+                            <span id="aiEngineBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100/90 text-[#0b5c2c] border border-emerald-200/90">
                                 ⚡ Render AI
                             </span>
                         </div>
@@ -316,41 +570,41 @@
                     </div>
 
                     <button id="regenAiBtn" onclick="fetchAIQuizFromRender(true)"
-                        class="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#0b5c2c] border border-emerald-200 text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                        class="liquid-ripple px-4 py-2.5 rounded-xl bg-white/80 hover:bg-white text-[#0b5c2c] border border-emerald-200 text-xs font-bold transition flex items-center gap-1.5 shadow-sm backdrop-blur-sm">
                         <i class="fa-solid fa-wand-magic-sparkles"></i> AI Tạo tình huống mới
                     </button>
                 </div>
 
-                <!-- Khung bài luyện tập mô phỏng (5 câu) -->
-                <div class="rounded-2xl border border-slate-200 bg-slate-50/40 p-5 md:p-6">
-                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-200/80">
-                        <p class="text-xs md:text-sm font-medium text-slate-500">
+                <!-- Khung bài luyện tập mô phỏng -->
+                <div class="rounded-2xl border border-white/85 bg-white/50 backdrop-blur-md p-5 md:p-6 shadow-inner">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-emerald-900/10">
+                        <p class="text-xs md:text-sm font-medium text-slate-600">
                             Bài luyện tập mô phỏng (5 câu) · Chọn một đáp án cho mỗi câu.
                         </p>
-                        <span id="aiScoreBadge" class="text-xs font-bold text-[#0b5c2c] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                        <span id="aiScoreBadge" class="text-xs font-bold text-[#0b5c2c] bg-emerald-100/90 px-3 py-1 rounded-full border border-emerald-200">
                             Đã trả lời: 0/5 câu
                         </span>
                     </div>
 
-                    <!-- HIỆU ỨNG LOADING KHI AI TRÊN RENDER ĐANG BIÊN SOẠN 5 CÂU HỎI -->
+                    <!-- Loading AI -->
                     <div id="aiQuizLoading" class="hidden py-10 flex flex-col items-center justify-center text-center">
                         <div class="relative w-16 h-16 flex items-center justify-center mb-4">
                             <div class="absolute inset-0 rounded-full border-[3px] border-emerald-100 border-t-[#0b5c2c] ring-cw"></div>
-                            <div class="w-11 h-11 rounded-full bg-emerald-50 text-[#0b5c2c] flex items-center justify-center relative ai-pulse-ring">
+                            <div class="w-11 h-11 rounded-full bg-white/85 text-[#0b5c2c] flex items-center justify-center relative ai-pulse-ring shadow-sm">
                                 <i class="fa-solid fa-robot text-lg"></i>
                             </div>
                         </div>
                         <p class="text-sm font-extrabold text-slate-800">AI đang biên soạn 5 tình huống an toàn...</p>
-                        <p class="text-xs text-slate-400 mt-1">Đang tổng hợp dữ liệu Cảnh báo & Sơ cứu từ Render</p>
-                        <div class="w-48 h-1.5 bg-slate-200/70 rounded-full overflow-hidden relative mt-4 progress-shimmer"></div>
+                        <p class="text-xs text-slate-500 mt-1">Đang tổng hợp dữ liệu Cảnh báo & Sơ cứu từ Render</p>
+                        <div class="w-48 h-1.5 bg-white/75 rounded-full overflow-hidden relative mt-4 progress-shimmer border border-emerald-100"></div>
 
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 w-full mt-6 text-left opacity-60">
-                            <div class="bg-white p-4 rounded-xl border border-slate-200/80 space-y-2.5 animate-pulse">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 w-full mt-6 text-left opacity-65">
+                            <div class="glass-tile p-4 rounded-2xl space-y-2.5 animate-pulse">
                                 <div class="h-3.5 bg-slate-200 rounded w-3/4"></div>
                                 <div class="h-8 bg-slate-100 rounded-lg w-full"></div>
                                 <div class="h-8 bg-slate-100 rounded-lg w-5/6"></div>
                             </div>
-                            <div class="bg-white p-4 rounded-xl border border-slate-200/80 space-y-2.5 animate-pulse hidden lg:block">
+                            <div class="glass-tile p-4 rounded-2xl space-y-2.5 animate-pulse hidden lg:block">
                                 <div class="h-3.5 bg-slate-200 rounded w-2/3"></div>
                                 <div class="h-8 bg-slate-100 rounded-lg w-full"></div>
                                 <div class="h-8 bg-slate-100 rounded-lg w-4/5"></div>
@@ -358,13 +612,13 @@
                         </div>
                     </div>
 
-                    <!-- Danh sách 5 câu hỏi chia 2 cột -->
+                    <!-- Danh sách 5 câu hỏi -->
                     <div id="aiQuestionsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
 
                     <!-- Nút Làm lại bài tập -->
-                    <div class="mt-6 pt-5 border-t border-slate-200/80 flex justify-center">
+                    <div class="mt-6 pt-5 border-t border-emerald-900/10 flex justify-center">
                         <button onclick="resetCurrentAIQuiz()"
-                            class="w-full sm:w-auto min-w-[240px] py-2.5 px-6 rounded-full border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-sm transition shadow-sm flex items-center justify-center gap-2">
+                            class="liquid-ripple w-full sm:w-auto min-w-[240px] py-2.5 px-6 rounded-full border border-emerald-200/90 bg-white/85 hover:bg-white text-slate-800 font-bold text-sm transition shadow-sm flex items-center justify-center gap-2 backdrop-blur-sm">
                             <i class="fa-solid fa-rotate-left text-xs"></i> Làm lại bài tập
                         </button>
                     </div>
@@ -385,7 +639,6 @@
         let answeredState = {};
         let variationCounter = 1;
 
-        // DANH MỤC BIỂU TƯỢNG & HÌNH ẢNH CẢNH BÁO CHUẨN QUỐC TẾ GHS (KÈM ẢNH PICTOGRAM CHÍNH THỨC)
         const HAZARD_CATALOG = [
             {
                 code: "corrosive",
@@ -445,7 +698,40 @@
             }
         ];
 
-        // Giải mã dữ liệu Cảnh báo từ trường storage (tương thích cả JSON mới và văn bản cũ)
+        // Hiệu ứng Ripple giọt nước khi click
+        document.addEventListener("pointerdown", (e) => {
+            const target = e.target.closest(".liquid-ripple");
+            if (!target) return;
+            const rect = target.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const wave = document.createElement("span");
+            wave.className = "ripple-wave";
+            wave.style.width = wave.style.height = `${size}px`;
+            wave.style.left = `${e.clientX - rect.left - size / 2}px`;
+            wave.style.top = `${e.clientY - rect.top - size / 2}px`;
+            target.appendChild(wave);
+            wave.addEventListener("animationend", () => wave.remove());
+        });
+
+        // Parallax tilt 3D nhẹ cho thẻ Liquid Glass (tự tắt nếu giảm chuyển động)
+        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!prefersReducedMotion && window.matchMedia("(pointer: fine)").matches) {
+            document.addEventListener("mousemove", (e) => {
+                const card = e.target.closest(".tilt-card");
+                if (!card) return;
+                const r = card.getBoundingClientRect();
+                const nx = (e.clientX - r.left) / r.width - 0.5;
+                const ny = (e.clientY - r.top) / r.height - 0.5;
+                card.style.transform = `perspective(1100px) rotateX(${(-ny * 2.2).toFixed(2)}deg) rotateY(${(nx * 2.6).toFixed(2)}deg) translateY(-2px)`;
+            });
+            document.addEventListener("mouseout", (e) => {
+                const card = e.target.closest(".tilt-card");
+                if (card && !card.contains(e.relatedTarget)) {
+                    card.style.transform = "";
+                }
+            });
+        }
+
         function unpackWarningData(rawStorage, safetyLevel = "") {
             if (!rawStorage) {
                 return { badges: ["irritant", "nosmell"], image: "", text: "Tuân thủ quy tắc an toàn phòng thí nghiệm, đeo kính bảo hộ và găng tay." };
@@ -461,7 +747,6 @@
                 }
             } catch (e) {}
 
-            // Tự động nhận diện biểu tượng nếu dữ liệu cũ chỉ là chuỗi văn bản
             const lower = rawStorage.toLowerCase();
             const autoBadges = [];
             if (lower.includes("ăn mòn") || lower.includes("bỏng") || lower.includes("axit") || lower.includes("acid") || lower.includes("kiềm")) {
@@ -481,16 +766,15 @@
             return { badges: autoBadges, image: "", text: rawStorage };
         }
 
-        // Render cột CẢNH BÁO dưới dạng 1 Danh sách thống nhất gồm Hình ảnh + Biểu tượng + Lưu ý
         function renderWarningSection(rawStorage, safetyLevel) {
             const wData = unpackWarningData(rawStorage, safetyLevel);
             const listEl = document.getElementById("chemWarningUnifiedList");
             const itemsHTML = [];
+            let animIndex = 0;
 
-            // 1. Đưa Hình ảnh cảnh báo đính kèm (nếu có) lên đầu danh sách
             if (wData.image) {
                 itemsHTML.push(`
-                    <li class="p-3 rounded-xl bg-white border-2 border-amber-300 shadow-sm">
+                    <li class="fade-up-enter p-3 rounded-2xl bg-white/85 backdrop-blur-sm border border-amber-300/85 shadow-sm" style="animation-delay:${(animIndex++) * 55}ms">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs font-extrabold text-amber-800 uppercase flex items-center gap-1.5">
                                 <i class="fa-solid fa-image text-amber-600"></i> Hình ảnh cảnh báo trực quan
@@ -499,12 +783,11 @@
                         </div>
                         <img src="${wData.image}" alt="Hình ảnh cảnh báo"
                             onclick="openImageLightbox(this.src, 'Hình ảnh cảnh báo an toàn')"
-                            class="w-full max-h-48 object-contain rounded-lg bg-slate-50 p-1 cursor-zoom-in border border-amber-100 mx-auto">
+                            class="w-full max-h-48 object-contain rounded-xl bg-white/95 p-1 cursor-zoom-in border border-amber-100 mx-auto">
                     </li>
                 `);
             }
 
-            // 2. Render từng Biểu tượng + Hình đồ GHS trong danh sách
             const selectedHazards = (wData.badges && wData.badges.length > 0)
                 ? wData.badges.map(code => HAZARD_CATALOG.find(h => h.code === code)).filter(Boolean)
                 : [HAZARD_CATALOG[4], HAZARD_CATALOG[7]];
@@ -514,12 +797,12 @@
                     ? `<img src="${item.ghsImg}" alt="${item.title}"
                            onclick="openImageLightbox('${item.ghsImg}', '${item.title}')"
                            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
-                           class="w-12 h-12 object-contain shrink-0 cursor-zoom-in drop-shadow-sm">
+                           class="w-12 h-12 object-contain shrink-0 cursor-zoom-in drop-shadow-sm transition-transform duration-300 hover:scale-110">
                        <span class="ghs-diamond-lg hidden"><i class="${item.icon}"></i></span>`
                     : `<span class="ghs-diamond-lg"><i class="${item.icon}"></i></span>`;
 
                 itemsHTML.push(`
-                    <li class="flex items-center gap-3.5 p-3 rounded-xl bg-white border border-amber-200/90 shadow-sm hover:border-amber-400 transition">
+                    <li class="fade-up-enter flex items-center gap-3.5 p-3 rounded-2xl bg-white/80 backdrop-blur-sm border border-amber-200/90 shadow-sm hover:border-amber-400 hover:-translate-y-0.5 transition" style="animation-delay:${(animIndex++) * 55}ms">
                         ${visualSymbol}
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-1.5">
@@ -532,7 +815,6 @@
                 `);
             });
 
-            // 3. Render các dòng lưu ý cảnh báo chi tiết thành các mục có icon trong cùng danh sách
             const lines = (wData.text || "")
                 .split(/\r?\n|•|;/)
                 .map(line => line.replace(/^[-*]\s*/, "").trim())
@@ -540,7 +822,7 @@
 
             lines.forEach(line => {
                 itemsHTML.push(`
-                    <li class="flex items-start gap-3 p-3 rounded-xl bg-amber-100/70 border border-amber-300/80 text-amber-950">
+                    <li class="fade-up-enter flex items-start gap-3 p-3 rounded-2xl bg-amber-100/80 border border-amber-300/75 text-amber-950" style="animation-delay:${(animIndex++) * 55}ms">
                         <span class="w-6 h-6 rounded-lg bg-amber-500 text-white flex items-center justify-center text-xs shrink-0 mt-0.5 shadow-sm">
                             <i class="fa-solid fa-shield-halved"></i>
                         </span>
@@ -552,7 +834,6 @@
             listEl.innerHTML = itemsHTML.join("");
         }
 
-        // Render Đặc tính & Sơ cứu thành danh sách có icon rõ ràng
         function renderBulletListWithIcons(elementId, rawText, iconClass, badgeBgClass) {
             const ul = document.getElementById(elementId);
             const lines = (rawText || "Chưa cập nhật")
@@ -560,8 +841,8 @@
                 .map(l => l.replace(/^[-*]\s*/, "").trim())
                 .filter(Boolean);
 
-            ul.innerHTML = lines.map(line => `
-                <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50/90 border border-slate-200/70">
+            ul.innerHTML = lines.map((line, i) => `
+                <li class="fade-up-enter flex items-start gap-3 p-3 rounded-2xl glass-tile" style="animation-delay:${i * 55}ms">
                     <span class="w-6 h-6 rounded-lg ${badgeBgClass} flex items-center justify-center text-xs shrink-0 mt-0.5">
                         <i class="${iconClass}"></i>
                     </span>
@@ -614,12 +895,12 @@
         function renderSafetyBadge(safety) {
             if (!safety) return "";
             if (safety.includes("Nguy hiểm")) {
-                return `<span class="px-4 py-2 rounded-full text-sm font-bold bg-red-100 text-red-700 border border-red-200">🔴 Nguy hiểm (Danger)</span>`;
+                return `<span class="px-4 py-2 rounded-full text-sm font-bold bg-red-100/90 text-red-700 border border-red-200 shadow-sm backdrop-blur-sm">🔴 Nguy hiểm (Danger)</span>`;
             }
             if (safety.includes("Cảnh báo")) {
-                return `<span class="px-4 py-2 rounded-full text-sm font-bold bg-amber-100 text-amber-700 border border-amber-200">🟡 Cảnh báo (Warning)</span>`;
+                return `<span class="px-4 py-2 rounded-full text-sm font-bold bg-amber-100/90 text-amber-800 border border-amber-200 shadow-sm backdrop-blur-sm">🟡 Cảnh báo (Warning)</span>`;
             }
-            return `<span class="px-4 py-2 rounded-full text-sm font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">🟢 An toàn (Safe)</span>`;
+            return `<span class="px-4 py-2 rounded-full text-sm font-bold bg-emerald-100/90 text-emerald-800 border border-emerald-200 shadow-sm backdrop-blur-sm">🟢 An toàn (Safe)</span>`;
         }
 
         function buildCustomVideoEmbed(rawUrl) {
@@ -703,7 +984,6 @@
             section.classList.remove("hidden");
         }
 
-        // --- GỌI TRỰC TIẾP API AI TRÊN RENDER ĐỂ RENDER BỘ 5 CÂU HỎI ---
         async function fetchAIQuizFromRender(isNewVariation = false) {
             if (!currentChem) return;
             if (isNewVariation) variationCounter++;
@@ -815,7 +1095,7 @@
             grid.innerHTML = activeQuestions.map((q, qIdx) => {
                 const qId = q.id || (qIdx + 1);
                 return `
-                    <div class="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between shadow-sm fade-up-enter" style="animation-delay: ${qIdx * 60}ms">
+                    <div class="glass-tile rounded-2xl p-5 flex flex-col justify-between fade-up-enter" style="animation-delay: ${qIdx * 75}ms">
                         <div>
                             <p class="font-bold text-slate-800 text-sm md:text-base mb-4 leading-snug">
                                 ${q.question}
@@ -823,7 +1103,7 @@
                             <div class="space-y-2.5">
                                 ${(q.options || []).map((opt, optIdx) => `
                                     <label id="label_q${qId}_opt${optIdx}"
-                                        class="flex items-start gap-3 p-3 rounded-xl border border-slate-200/80 hover:bg-slate-50 cursor-pointer transition">
+                                        class="liquid-ripple flex items-start gap-3 p-3 rounded-xl border border-white/85 bg-white/65 hover:bg-white/95 cursor-pointer transition">
                                         <input type="radio" name="ai_q_${qId}"
                                             onchange="selectAIAnswer(${qIdx},${optIdx})"
                                             class="mt-1 w-4 h-4 text-[#0b5c2c] focus:ring-[#0b5c2c]">
@@ -851,7 +1131,7 @@
             questionObj.options.forEach((_, idx) => {
                 const lbl = document.getElementById(`label_q${qId}_opt${idx}`);
                 if (lbl) {
-                    lbl.className = "flex items-start gap-3 p-3 rounded-xl border border-slate-200/80 hover:bg-slate-50 cursor-pointer transition";
+                    lbl.className = "liquid-ripple flex items-start gap-3 p-3 rounded-xl border border-white/85 bg-white/65 hover:bg-white/95 cursor-pointer transition";
                 }
             });
 
@@ -860,8 +1140,8 @@
             explainBox.classList.remove("hidden");
 
             if (selectedOpt.isSafe) {
-                activeLabel.className = "flex items-start gap-3 p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50/50 cursor-pointer transition";
-                explainBox.className = "mt-4 p-3.5 rounded-xl text-xs md:text-sm leading-relaxed border bg-emerald-50 border-emerald-200 text-emerald-950 fade-up-enter";
+                activeLabel.className = "liquid-ripple flex items-start gap-3 p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50/85 cursor-pointer transition shadow-sm";
+                explainBox.className = "mt-4 p-3.5 rounded-xl text-xs md:text-sm leading-relaxed border bg-emerald-50/95 border-emerald-200 text-emerald-950 fade-up-enter";
                 explainBox.innerHTML = `
                     <div class="font-bold text-emerald-700 flex items-center gap-1.5 mb-1">
                         <i class="fa-solid fa-circle-check"></i> 🤖 AI Giải thích: Hành động AN TOÀN
@@ -869,8 +1149,8 @@
                     <p>${selectedOpt.explanation}</p>
                 `;
             } else {
-                activeLabel.className = "flex items-start gap-3 p-3 rounded-xl border-2 border-red-400 bg-red-50/50 cursor-pointer transition";
-                explainBox.className = "mt-4 p-3.5 rounded-xl text-xs md:text-sm leading-relaxed border bg-red-50 border-red-200 text-red-950 fade-up-enter";
+                activeLabel.className = "liquid-ripple flex items-start gap-3 p-3 rounded-xl border-2 border-red-400 bg-red-50/85 cursor-pointer transition shadow-sm";
+                explainBox.className = "mt-4 p-3.5 rounded-xl text-xs md:text-sm leading-relaxed border bg-red-50/95 border-red-200 text-red-950 fade-up-enter";
                 explainBox.innerHTML = `
                     <div class="font-bold text-red-700 flex items-center gap-1.5 mb-1">
                         <i class="fa-solid fa-triangle-exclamation"></i> 🤖 AI Giải thích: Hành động KHÔNG AN TOÀN
@@ -899,7 +1179,6 @@
             document.getElementById("chemManufacturer").textContent = data.manufacturer || "Không có";
             document.getElementById("chemSafetyBadge").innerHTML = renderSafetyBadge(data.safety);
 
-            // 1. Render Đặc tính vật lý / hóa học dạng danh sách có icon
             renderBulletListWithIcons(
                 "chemPropertiesList",
                 data.properties,
@@ -907,10 +1186,8 @@
                 "bg-emerald-100"
             );
 
-            // 2. Render Cảnh báo dạng danh sách kết hợp Hình ảnh + Biểu tượng GHS + Lưu ý
             renderWarningSection(data.storage, data.safety);
 
-            // 3. Render Hướng dẫn sơ cứu khẩn cấp dạng danh sách có icon y tế
             renderBulletListWithIcons(
                 "chemFirstAidList",
                 data.firstaid,
@@ -918,7 +1195,6 @@
                 "bg-red-100"
             );
 
-            // 4. Render Video hướng dẫn
             renderVideoBox(data.video_url);
 
             document.getElementById("errorBox").classList.add("hidden");
@@ -928,7 +1204,6 @@
             const newUrl = `${window.location.pathname}?id=${encodeURIComponent(data.id)}`;
             window.history.replaceState({}, "", newUrl);
 
-            // 5. Gọi AI trên Render để tạo 5 câu hỏi tình huống
             fetchAIQuizFromRender(false);
         }
 
@@ -997,12 +1272,12 @@
                     showChemicalDetail(matches[0]);
                 } else if (matches.length > 1) {
                     multiList.innerHTML = matches.map(c => `
-                        <div onclick="selectFromList('${c.id}')" class="px-4 py-3 hover:bg-emerald-50 cursor-pointer flex items-center justify-between transition">
+                        <div onclick="selectFromList('${c.id}')" class="liquid-ripple px-4 py-3 hover:bg-emerald-50/85 cursor-pointer flex items-center justify-between transition">
                             <div>
                                 <span class="font-bold text-slate-800 text-sm">${c.name}</span>
                                 <span class="ml-2 font-mono text-xs text-emerald-700 font-semibold">(${c.formula})</span>
                             </div>
-                            <span class="font-mono text-xs text-slate-400">#${c.id}</span>
+                            <span class="font-mono text-xs text-slate-500">#${c.id}</span>
                         </div>
                     `).join("");
                     multiBox.classList.remove("hidden");
