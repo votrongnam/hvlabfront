@@ -355,7 +355,7 @@
                             </label>
                             <span class="text-[10px] font-semibold text-amber-800 bg-white/80 border border-amber-200 px-2 py-0.5 rounded-full">Chọn nhiều</span>
                         </div>
-
+                        
                         <div>
                             <p class="text-[11px] text-slate-600 font-semibold mb-1.5">1. Chọn các biểu tượng cảnh báo trong danh sách:</p>
                             <div id="addHazardList" class="max-h-44 overflow-y-auto space-y-1.5 pr-1"></div>
@@ -379,12 +379,24 @@
                             </div>
                             <div id="add_img_preview_box" class="mt-2 grid grid-cols-3 gap-2" hidden></div>
                         </div>
-
+                    
                         <div>
                             <p class="text-[11px] text-slate-600 font-semibold mb-1">3. Danh sách lưu ý cảnh báo (mỗi dòng 1 ý):</p>
                             <textarea id="storage" rows="2" placeholder="Gây bỏng da nghiêm trọng và hỏng mắt&#10;Tuyệt đối không đưa mũi ngửi trực tiếp&#10;Bắt buộc đeo kính bảo hộ và găng tay"
                                 class="glass-input w-full px-3 py-2 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500 transition"></textarea>
                         </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <label class="block text-[11px] font-bold text-[#064e3b] uppercase mb-1">
+                            <i class="fa-solid fa-circle-question mr-1"></i> CÂU HỎI TƯƠNG TÁC (IMPORT JSON)
+                        </label>
+                        <textarea id="chemQuizQuestions" rows="5"
+                            placeholder='[{"id": 1, "question": "1. Câu hỏi...?", "options": [{"text": "A", "isSafe": false, "explanation": "..."}, {"text": "B", "isSafe": true, "explanation": "..."}]}]'
+                            class="glass-input w-full px-3.5 py-2.5 text-xs font-mono rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition"></textarea>
+                        <p class="text-[11px] text-slate-500 mt-1">
+                            Dán mảng JSON câu hỏi vào đây. Nếu để trống, trang thông tin sẽ tự dùng bộ câu hỏi mặc định/AI.
+                        </p>
                     </div>
 
                     <div>
@@ -526,6 +538,18 @@
                         <p class="text-[11px] text-slate-600 font-semibold mb-1">Danh sách lưu ý cảnh báo (mỗi dòng 1 ý):</p>
                         <textarea id="edit_storage" rows="2" class="glass-input w-full px-3.5 py-2 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500 transition"></textarea>
                     </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-[#064e3b] uppercase mb-1">
+                        <i class="fa-solid fa-circle-question mr-1"></i> CÂU HỎI TƯƠNG TÁC (IMPORT JSON)
+                    </label>
+                    <textarea id="edit_quiz_questions" rows="5"
+                        placeholder='[{"id": 1, "question": "1. Câu hỏi...?", "options": [{"text": "A", "isSafe": false, "explanation": "..."}, {"text": "B", "isSafe": true, "explanation": "..."}]}]'
+                        class="glass-input w-full px-3.5 py-2.5 text-xs font-mono rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition"></textarea>
+                    <p class="text-[11px] text-slate-500 mt-1">
+                        Dán mảng JSON câu hỏi vào đây. Để trống nếu muốn dùng bộ câu hỏi mặc định/AI.
+                    </p>
                 </div>
 
                 <div>
@@ -878,31 +902,29 @@
                     return;
                 }
 
-                // Trong renderTable:
-tbody.innerHTML = data.map((chem, idx) => `
-    <tr class="hover:bg-white/65 transition row-animate" style="animation-delay: ${Math.min(idx * 40, 300)}ms">
-        <td class="py-3.5 px-3 align-middle whitespace-nowrap font-mono text-xs font-bold text-slate-500">#${chem.id}</td>
-        <td class="py-3.5 px-3 align-middle">
-            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span class="[overflow-wrap:anywhere] font-bold text-slate-800">${chem.name}</span>
-                ${chem.video_url ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100/90 border border-emerald-200 text-[#0b5c2c] text-[10px] font-bold flex items-center gap-1"><i class="fa-solid fa-play"></i> Video</span>` : ''}
-            </div>
-            <div class="[overflow-wrap:anywhere] text-xs text-slate-500 font-mono">${chem.formula} ${chem.cas_number ? `• CAS: ${chem.cas_number}` : ''}</div>
-            ${renderMiniHazardIcons(chem.storage)}
-        </td>
-        <td class="py-3.5 px-3 align-middle text-center">${getSafetyBadge(chem.safety)}</td>
-        <td class="py-3.5 px-3 align-middle text-right whitespace-nowrap">
-            <div class="inline-flex items-center justify-end gap-1.5">
-                <button type="button" data-action="qr" data-id="${chem.id}" class="liquid-ripple h-8 px-2.5 rounded-lg bg-emerald-100/80 text-emerald-800 hover:bg-emerald-200/80 text-xs font-semibold transition inline-flex items-center justify-center gap-1 shrink-0" title="Xem QR"><i class="fa-solid fa-qrcode"></i> QR</button>
-                <button type="button" data-action="edit" data-id="${chem.id}" class="liquid-ripple h-8 px-2.5 rounded-lg bg-amber-100/80 text-amber-800 hover:bg-amber-200/80 text-xs font-semibold transition inline-flex items-center justify-center gap-1 shrink-0" title="Chỉnh sửa hóa chất"><i class="fa-solid fa-pen-to-square"></i> Sửa</button>
-                <a href="info.html?id=${encodeURIComponent(chem.id)}" target="_blank" class="liquid-ripple h-8 w-8 rounded-lg bg-sky-100/80 text-sky-700 hover:bg-sky-200/80 text-xs font-semibold transition inline-flex items-center justify-center shrink-0" title="Xem chi tiết"><i class="fa-solid fa-eye"></i></a>
-                <button type="button" data-action="delete" data-id="${chem.id}" class="liquid-ripple h-8 w-8 rounded-lg bg-red-100/80 text-red-700 hover:bg-red-200/80 text-xs font-semibold transition inline-flex items-center justify-center shrink-0" title="Xóa"><i class="fa-solid fa-trash"></i></button>
-            </div>
-        </td>
-    </tr>
-`).join("");
-
-
+                tbody.innerHTML = data.map((chem, idx) => `
+                    <tr class="hover:bg-white/65 transition row-animate" style="animation-delay: ${Math.min(idx * 40, 300)}ms">
+                        <td class="py-3.5 px-3 align-middle whitespace-nowrap font-mono text-xs font-bold text-slate-500">#${chem.id}</td>
+                        <td class="py-3.5 px-3 align-middle">
+                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <span class="[overflow-wrap:anywhere] font-bold text-slate-800">${chem.name}</span>
+                                ${chem.video_url ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100/90 border border-emerald-200 text-[#0b5c2c] text-[10px] font-bold flex items-center gap-1"><i class="fa-solid fa-play"></i> Video</span>` : ''}
+                                ${(chem.quiz_questions && chem.quiz_questions.trim()) ? `<span class="px-2 py-0.5 rounded-md bg-sky-100/90 border border-sky-200 text-sky-800 text-[10px] font-bold flex items-center gap-1"><i class="fa-solid fa-circle-question"></i> Quiz</span>` : ''}
+                            </div>
+                            <div class="[overflow-wrap:anywhere] text-xs text-slate-500 font-mono">${chem.formula} ${chem.cas_number ? `• CAS: ${chem.cas_number}` : ''}</div>
+                            ${renderMiniHazardIcons(chem.storage)}
+                        </td>
+                        <td class="py-3.5 px-3 align-middle text-center">${getSafetyBadge(chem.safety)}</td>
+                        <td class="py-3.5 px-3 align-middle text-right whitespace-nowrap">
+                            <div class="inline-flex items-center justify-end gap-1.5">
+                                <button type="button" data-action="qr" data-id="${chem.id}" class="liquid-ripple h-8 px-2.5 rounded-lg bg-emerald-100/80 text-emerald-800 hover:bg-emerald-200/80 text-xs font-semibold transition inline-flex items-center justify-center gap-1 shrink-0" title="Xem QR"><i class="fa-solid fa-qrcode"></i> QR</button>
+                                <button type="button" data-action="edit" data-id="${chem.id}" class="liquid-ripple h-8 px-2.5 rounded-lg bg-amber-100/80 text-amber-800 hover:bg-amber-200/80 text-xs font-semibold transition inline-flex items-center justify-center gap-1 shrink-0" title="Chỉnh sửa hóa chất"><i class="fa-solid fa-pen-to-square"></i> Sửa</button>
+                                <a href="info.html?id=${encodeURIComponent(chem.id)}" target="_blank" class="liquid-ripple h-8 w-8 rounded-lg bg-sky-100/80 text-sky-700 hover:bg-sky-200/80 text-xs font-semibold transition inline-flex items-center justify-center shrink-0" title="Xem chi tiết"><i class="fa-solid fa-eye"></i></a>
+                                <button type="button" data-action="delete" data-id="${chem.id}" class="liquid-ripple h-8 w-8 rounded-lg bg-red-100/80 text-red-700 hover:bg-red-200/80 text-xs font-semibold transition inline-flex items-center justify-center shrink-0" title="Xóa"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join("");
             } catch (err) {
                 console.error("Lỗi:", err);
                 tbody.innerHTML = `<tr><td colspan="4" class="text-center py-10 text-red-600 text-sm"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Không thể kết nối tới API (${API_URL}).</td></tr>`;
@@ -911,8 +933,27 @@ tbody.innerHTML = data.map((chem, idx) => `
             }
         }
 
+        function getValidatedQuizQuestions(elementId = "chemQuizQuestions") {
+            const raw = document.getElementById(elementId)?.value.trim() || "";
+            if (!raw) return "";
+
+            let parsed;
+            try {
+                parsed = JSON.parse(raw);
+            } catch (err) {
+                throw new Error("JSON ở ô Câu hỏi tương tác bị sai cú pháp: " + err.message);
+            }
+
+            const list = Array.isArray(parsed) ? parsed : parsed?.questions;
+            if (!Array.isArray(list) || list.length === 0) {
+                throw new Error("JSON câu hỏi phải là một mảng [...] hoặc object có { questions: [...] }.");
+            }
+
+            return raw; // Giữ nguyên chuỗi JSON hợp lệ để lưu vào DB
+        }
+
         function openEditModal(id) {
-            const chem = allChemicals.find(c => c.id === id);
+            const chem = allChemicals.find(c => String(c.id) === String(id));
             if (!chem) return;
             editingId = id;
             document.getElementById("editModalIdBadge").textContent = `Mã ID: #${id} (Giữ nguyên mã QR)`;
@@ -923,6 +964,11 @@ tbody.innerHTML = data.map((chem, idx) => `
             if (chem.safety && chem.safety.includes("Cảnh báo")) document.getElementById("edit_safety").value = "Cảnh báo";
             else if (chem.safety && chem.safety.includes("An toàn")) document.getElementById("edit_safety").value = "An toàn";
             else document.getElementById("edit_safety").value = "Nguy hiểm";
+
+            const editQuizEl = document.getElementById("edit_quiz_questions");
+            if (editQuizEl) {
+                editQuizEl.value = chem.quiz_questions || "";
+            }
 
             const wData = unpackWarningData(chem.storage);
             document.querySelectorAll('input[name="edit_hazard"]').forEach(cb => { cb.checked = wData.badges.includes(cb.value); });
@@ -937,6 +983,8 @@ tbody.innerHTML = data.map((chem, idx) => `
         function closeEditModal() {
             if (editingId !== null) resetWarningImages("edit");
             editingId = null;
+            const editQuizEl = document.getElementById("edit_quiz_questions");
+            if (editQuizEl) editQuizEl.value = "";
             document.getElementById("editModal").classList.remove("active");
         }
 
@@ -944,6 +992,15 @@ tbody.innerHTML = data.map((chem, idx) => `
             e.preventDefault();
             const btn = document.getElementById("saveEditBtn");
             if (!editingId || btn.disabled || !prepareWarningImages("edit")) return;
+
+            let quizQuestions = "";
+            try {
+                quizQuestions = getValidatedQuizQuestions("edit_quiz_questions");
+            } catch (err) {
+                alert(err.message);
+                return;
+            }
+
             btn.disabled = true;
             showActionLoading("Đang cập nhật hóa chất...", `Đang lưu thay đổi cho mã #${editingId}`);
 
@@ -956,7 +1013,8 @@ tbody.innerHTML = data.map((chem, idx) => `
                 storage: packWarningData("edit", "edit_storage"),
                 properties: document.getElementById("edit_properties").value.trim() || "Chưa cập nhật",
                 firstaid: document.getElementById("edit_firstaid").value.trim() || "Rửa ngay bằng nước sạch liên tục và báo cho giáo viên.",
-                video_url: document.getElementById("edit_video_url").value.trim()
+                video_url: document.getElementById("edit_video_url").value.trim(),
+                quiz_questions: quizQuestions
             };
 
             try {
@@ -977,6 +1035,15 @@ tbody.innerHTML = data.map((chem, idx) => `
             e.preventDefault();
             const btn = document.getElementById("submitBtn");
             if (btn.disabled || !prepareWarningImages("add")) return;
+
+            let quizQuestions = "";
+            try {
+                quizQuestions = getValidatedQuizQuestions("chemQuizQuestions");
+            } catch (err) {
+                alert(err.message);
+                return;
+            }
+
             btn.disabled = true;
             showActionLoading("Đang lưu & tạo mã QR...", "Đang đồng bộ lên Cloud Database");
 
@@ -989,7 +1056,8 @@ tbody.innerHTML = data.map((chem, idx) => `
                 storage: packWarningData("add", "storage"),
                 properties: document.getElementById("properties").value.trim() || "Chưa cập nhật",
                 firstaid: document.getElementById("firstaid").value.trim() || "Rửa ngay bằng nước sạch liên tục và báo cho giáo viên.",
-                video_url: document.getElementById("video_url").value.trim()
+                video_url: document.getElementById("video_url").value.trim(),
+                quiz_questions: quizQuestions
             };
 
             try {
@@ -1037,18 +1105,19 @@ tbody.innerHTML = data.map((chem, idx) => `
         document.addEventListener("keydown", (e) => {
             if (e.key === "Escape") { closeEditModal(); closeQrModal(); }
         });
-        // Gắn 1 lần bên ngoài (sau khi DOM sẵn sàng):
-document.getElementById("chemTableBody").addEventListener("click", (e) => {
-    const btn = e.target.closest("button[data-action]");
-    if (!btn) return;
-    const id = btn.dataset.id;
-    const chem = allChemicals.find(c => String(c.id) === String(id));
-    if (!chem) return;
 
-    if (btn.dataset.action === "qr") showQrModal(chem.id, chem.name, chem.formula);
-    else if (btn.dataset.action === "edit") openEditModal(chem.id);
-    else if (btn.dataset.action === "delete") deleteChemical(chem.id);
-});
+        document.getElementById("chemTableBody").addEventListener("click", (e) => {
+            const btn = e.target.closest("button[data-action]");
+            if (!btn) return;
+            const id = btn.dataset.id;
+            const chem = allChemicals.find(c => String(c.id) === String(id));
+            if (!chem) return;
+
+            if (btn.dataset.action === "qr") showQrModal(chem.id, chem.name, chem.formula);
+            else if (btn.dataset.action === "edit") openEditModal(chem.id);
+            else if (btn.dataset.action === "delete") deleteChemical(chem.id);
+        });
+
         initHazardSelectors();
         initWarningImages();
         renderTable(true);
