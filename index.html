@@ -115,11 +115,20 @@
                 inset 0 1px 0 rgba(255, 255, 255, 0.28);
         }
 
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding-block: 14px;
+        }
+
         .brand {
             display: flex;
             align-items: center;
             gap: 14px;
-            padding-block: 14px;
+            min-width: 0;
         }
 
         .brand-icon {
@@ -138,6 +147,36 @@
         .brand-icon svg { width: 22px; height: 22px; }
         .brand-name { display: block; font-size: 1.08rem; font-weight: 800; line-height: 1.2; letter-spacing: 0.03em; }
         .brand-subtitle { display: block; color: #d1fae5; font-size: 0.79rem; opacity: 0.95; }
+
+        .lookup-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 13px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.36);
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
+            backdrop-filter: blur(12px);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
+            transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .lookup-btn:hover {
+            transform: translateY(-1px);
+            background: rgba(255, 255, 255, 0.26);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        .lookup-btn:focus-visible {
+            outline: 3px solid #a7f3d0;
+            outline-offset: 3px;
+        }
 
         main {
             align-self: center;
@@ -316,7 +355,7 @@
 
         @media (prefers-reduced-motion: reduce) {
             .orb { animation: none; }
-            .lab-link, .lab-link::after, .feature { transition: none; }
+            .lab-link, .lab-link::after, .feature, .lookup-btn { transition: none; }
         }
     </style>
 </head>
@@ -328,16 +367,25 @@
     </div>
 
     <header>
-        <div class="brand wrap">
-            <span class="brand-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
-                    <path d="M8 2a1 1 0 0 0 0 2h1v6.1l-4.7 7.4A2.9 2.9 0 0 0 6.8 22h10.4a2.9 2.9 0 0 0 2.5-4.5L15 10.1V4h1a1 1 0 1 0 0-2H8Zm3 2h2v6.4c0 .2.1.4.2.6l2.5 4h-7.4l2.5-4c.1-.2.2-.4.2-.6V4Z"/>
-                </svg>
-            </span>
-            <div>
-                <strong class="brand-name">THCS HÙNG VƯƠNG</strong>
-                <span class="brand-subtitle">HVLab · Hệ thống quản lý và sử dụng an toàn hóa chất</span>
+        <div class="header-inner wrap">
+            <div class="brand">
+                <span class="brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
+                        <path d="M8 2a1 1 0 0 0 0 2h1v6.1l-4.7 7.4A2.9 2.9 0 0 0 6.8 22h10.4a2.9 2.9 0 0 0 2.5-4.5L15 10.1V4h1a1 1 0 1 0 0-2H8Zm3 2h2v6.4c0 .2.1.4.2.6l2.5 4h-7.4l2.5-4c.1-.2.2-.4.2-.6V4Z"/>
+                    </svg>
+                </span>
+                <div>
+                    <strong class="brand-name">THCS HÙNG VƯƠNG</strong>
+                    <span class="brand-subtitle">HVLab · Hệ thống quản lý và sử dụng an toàn hóa chất</span>
+                </div>
             </div>
+            <a class="lookup-btn" href="info.html" data-chem-lookup>
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"/>
+                    <path d="m20 20-3.5-3.5" stroke-linecap="round"/>
+                </svg>
+                <span>Tra cứu hóa chất</span>
+            </a>
         </div>
     </header>
 
@@ -369,5 +417,43 @@
     </main>
 
     <footer>HVLab · Trường THCS Hùng Vương</footer>
+
+    <script>
+        const SUBSCRIPT_DIGITS = {
+            "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4",
+            "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9"
+        };
+
+        function normalizeChemQuery(value = "") {
+            return String(value)
+                .replace(/[₀-₉]/g, (ch) => SUBSCRIPT_DIGITS[ch] || ch)
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/đ/gi, "d")
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, " ")
+                .trim();
+        }
+
+        function matchesChemical(chem, rawQuery) {
+            const q = normalizeChemQuery(rawQuery);
+            if (!q) return true;
+            const qCompact = q.replace(/\s+/g, "");
+            const fields = [chem?.name, chem?.formula, chem?.cas_number]
+                .map(normalizeChemQuery)
+                .filter(Boolean);
+            return fields.some((f) => f.includes(q) || f.replace(/\s+/g, "").includes(qCompact));
+        }
+
+        // Nếu mở index.html kèm ?q=... hoặc #... thì tự chuyển tiếp chuẩn hóa sang info.html
+        const params = new URLSearchParams(window.location.search);
+        const rawQuery = (params.get("q") || window.location.hash.replace(/^#/, "")).trim();
+        if (rawQuery) {
+            const normalized = normalizeChemQuery(rawQuery).replace(/\s+/g, "");
+            document.querySelectorAll("[data-chem-lookup]").forEach((el) => {
+                el.href = `info.html?q=${encodeURIComponent(normalized)}`;
+            });
+        }
+    </script>
 </body>
 </html>
