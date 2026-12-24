@@ -360,7 +360,7 @@
             <div class="relative w-24 h-24 flex items-center justify-center mb-4">
                 <div class="absolute inset-0 rounded-full border-[3.5px] border-emerald-100 border-t-[#0b5c2c] border-r-emerald-500 ring-cw"></div>
                 <div class="absolute inset-3 rounded-full border-[2.5px] border-emerald-50 border-b-emerald-500 border-l-[#0b5c2c] ring-ccw"></div>
-                
+
                 <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-50 to-emerald-100/90 text-[#0b5c2c] flex items-center justify-center shadow-inner border border-white/80">
                     <i class="fa-solid fa-flask text-2xl flask-anim"></i>
                     <span class="absolute top-1.5 left-3.5 w-1.5 h-1.5 rounded-full bg-emerald-500 bubble-1"></span>
@@ -415,7 +415,7 @@
             </div>
             <h2 id="errorTitle" class="font-bold text-slate-800 text-xl mb-1">Không tìm thấy dữ liệu hóa chất</h2>
             <p id="errorDesc" class="text-sm text-slate-600 mb-6">Nhập tên hóa chất, công thức (VD: HCl, H2SO4, NaOH) hoặc mã ID để tra cứu:</p>
-            
+
             <div class="flex w-full max-w-lg mx-auto gap-2.5">
                 <input type="text" id="manualSearchInput"
                     placeholder="Nhập tên, công thức (VD: HCl, H2SO4) hoặc mã ID..."
@@ -434,7 +434,7 @@
         </div>
 
         <div id="chemContent" class="hidden flex-1 w-full flex flex-col gap-6 fade-up-enter">
-            
+
             <div class="glass-panel tilt-card rounded-3xl p-6 md:p-8">
                 <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
                     <div>
@@ -461,7 +461,7 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                
+
                 <div class="glass-panel tilt-card rounded-3xl p-6 md:p-7 flex flex-col">
                     <div class="flex items-center justify-between pb-3 mb-4 border-b border-emerald-900/10">
                         <h3 class="text-xs md:text-sm font-extrabold text-[#064e3b] uppercase tracking-wider flex items-center gap-2">
@@ -540,11 +540,11 @@
                             </span>
                             <h3 class="text-lg md:text-xl font-extrabold text-[#064e3b]">Câu hỏi tương tác với AI</h3>
                             <span id="aiEngineBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100/90 text-[#0b5c2c] border border-emerald-200/90">
-                                ⚡ Render AI
+                                📦 JSON đã nhập
                             </span>
                         </div>
                         <p class="text-sm text-slate-600 mt-2">
-                            AI đưa ra 5 tình huống thực tế đối với <strong id="aiChemLabel" class="text-[#0b5c2c]">hóa chất này</strong> để học sinh lựa chọn câu trả lời, sau đó giải thích vì sao hành động đó an toàn hoặc không an toàn.
+                            Bộ câu hỏi tình huống thực tế đối với <strong id="aiChemLabel" class="text-[#0b5c2c]">hóa chất này</strong> để học sinh lựa chọn câu trả lời, kèm giải thích vì sao hành động đó an toàn hoặc không an toàn.
                         </p>
                     </div>
 
@@ -556,11 +556,11 @@
 
                 <div class="rounded-2xl border border-white/85 bg-white/50 backdrop-blur-md p-5 md:p-6 shadow-inner">
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-emerald-900/10">
-                        <p class="text-xs md:text-sm font-medium text-slate-600">
-                            Bài luyện tập mô phỏng (5 câu) · Chọn một đáp án cho mỗi câu.
+                        <p id="quizSubtitle" class="text-xs md:text-sm font-medium text-slate-600">
+                            Bài luyện tập mô phỏng · Chọn một đáp án cho mỗi câu.
                         </p>
                         <span id="aiScoreBadge" class="text-xs font-bold text-[#0b5c2c] bg-emerald-100/90 px-3 py-1 rounded-full border border-emerald-200">
-                            Đã trả lời: 0/5 câu
+                            Đã trả lời: 0/0 câu
                         </span>
                     </div>
 
@@ -571,7 +571,7 @@
                                 <i class="fa-solid fa-robot text-lg"></i>
                             </div>
                         </div>
-                        <p class="text-sm font-extrabold text-slate-800">AI đang biên soạn 5 tình huống an toàn...</p>
+                        <p class="text-sm font-extrabold text-slate-800">AI đang biên soạn tình huống an toàn...</p>
                         <p class="text-xs text-slate-500 mt-1">Đang tổng hợp dữ liệu Cảnh báo & Sơ cứu từ Render</p>
                         <div class="w-48 h-1.5 bg-white/75 rounded-full overflow-hidden relative mt-4 progress-shimmer border border-emerald-100"></div>
 
@@ -679,6 +679,27 @@
             }
         ];
 
+        function escapeHtml(value = "") {
+            return String(value)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function isSafeUrl(url = "") {
+            const trimmed = String(url).trim();
+            if (!trimmed) return false;
+            if (/^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,/i.test(trimmed)) return true;
+            try {
+                const parsed = new URL(trimmed, window.location.origin);
+                return parsed.protocol === "http:" || parsed.protocol === "https:";
+            } catch (_) {
+                return false;
+            }
+        }
+
         document.addEventListener("pointerdown", (e) => {
             const target = e.target.closest(".liquid-ripple");
             if (!target) return;
@@ -722,10 +743,6 @@
                 .trim();
         }
 
-        function normalizeStr(str) {
-            return normalizeChemQuery(str);
-        }
-
         function matchesChemical(chem, rawQuery) {
             const q = normalizeChemQuery(rawQuery);
             if (!q) return true;
@@ -734,6 +751,28 @@
                 .map(normalizeChemQuery)
                 .filter(Boolean);
             return fields.some((f) => f.includes(q) || f.replace(/\s+/g, "").includes(qCompact));
+        }
+
+        function parseImportedQuiz(rawQuiz) {
+            if (!rawQuiz) return null;
+            try {
+                const parsed = typeof rawQuiz === "string" ? JSON.parse(rawQuiz) : rawQuiz;
+                const list = Array.isArray(parsed)
+                    ? parsed
+                    : (parsed && Array.isArray(parsed.questions) ? parsed.questions : null);
+                if (!Array.isArray(list) || list.length === 0) return null;
+                return list.map((q, idx) => ({
+                    id: q?.id ?? (idx + 1),
+                    question: String(q?.question || `Câu ${idx + 1}`),
+                    options: Array.isArray(q?.options) ? q.options.map((opt) => ({
+                        text: String(opt?.text || ""),
+                        isSafe: Boolean(opt?.isSafe),
+                        explanation: String(opt?.explanation || "")
+                    })) : []
+                }));
+            } catch (_) {
+                return null;
+            }
         }
 
         function unpackWarningData(rawStorage, safetyLevel = "") {
@@ -749,7 +788,7 @@
                         text: parsed.text || ""
                     };
                 }
-            } catch (e) {}
+            } catch (_) {}
 
             const lower = rawStorage.toLowerCase();
             const autoBadges = [];
@@ -776,7 +815,8 @@
             const itemsHTML = [];
             let animIndex = 0;
 
-            if (wData.image) {
+            if (wData.image && isSafeUrl(wData.image)) {
+                const safeImg = escapeHtml(wData.image);
                 itemsHTML.push(`
                     <li class="fade-up-enter p-3 rounded-2xl bg-white/85 backdrop-blur-sm border border-amber-300/85 shadow-sm" style="animation-delay:${(animIndex++) * 55}ms">
                         <div class="flex items-center justify-between mb-2">
@@ -785,7 +825,7 @@
                             </span>
                             <span class="text-[10px] text-amber-700 font-semibold">Bấm để phóng to</span>
                         </div>
-                        <img src="${wData.image}" alt="Hình ảnh cảnh báo"
+                        <img src="${safeImg}" alt="Hình ảnh cảnh báo"
                             onclick="openImageLightbox(this.src, 'Hình ảnh cảnh báo an toàn')"
                             class="w-full max-h-48 object-contain rounded-xl bg-white/95 p-1 cursor-zoom-in border border-amber-100 mx-auto">
                     </li>
@@ -797,23 +837,26 @@
                 : [HAZARD_CATALOG[4], HAZARD_CATALOG[7]];
 
             selectedHazards.forEach(item => {
+                const safeTitle = escapeHtml(item.title);
+                const safeDesc = escapeHtml(item.desc);
+                const safeIcon = escapeHtml(item.icon);
                 const visualSymbol = item.ghsImg
-                    ? `<img src="${item.ghsImg}" alt="${item.title}"
-                           onclick="openImageLightbox('${item.ghsImg}', '${item.title}')"
+                    ? `<img src="${escapeHtml(item.ghsImg)}" alt="${safeTitle}"
+                           onclick="openImageLightbox('${escapeHtml(item.ghsImg)}', '${safeTitle}')"
                            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
                            class="w-12 h-12 object-contain shrink-0 cursor-zoom-in drop-shadow-sm transition-transform duration-300 hover:scale-110">
-                       <span class="ghs-diamond-lg hidden"><i class="${item.icon}"></i></span>`
-                    : `<span class="ghs-diamond-lg"><i class="${item.icon}"></i></span>`;
+                       <span class="ghs-diamond-lg hidden"><i class="${safeIcon}"></i></span>`
+                    : `<span class="ghs-diamond-lg"><i class="${safeIcon}"></i></span>`;
 
                 itemsHTML.push(`
                     <li class="fade-up-enter flex items-center gap-3.5 p-3 rounded-2xl bg-white/80 backdrop-blur-sm border border-amber-200/90 shadow-sm hover:border-amber-400 hover:-translate-y-0.5 transition" style="animation-delay:${(animIndex++) * 55}ms">
                         ${visualSymbol}
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-1.5">
-                                <i class="${item.icon} text-xs text-red-600"></i>
-                                <p class="font-extrabold text-slate-800 text-sm leading-tight">${item.title}</p>
+                                <i class="${safeIcon} text-xs text-red-600"></i>
+                                <p class="font-extrabold text-slate-800 text-sm leading-tight">${safeTitle}</p>
                             </div>
-                            <p class="text-xs text-slate-600 mt-1 leading-snug">${item.desc}</p>
+                            <p class="text-xs text-slate-600 mt-1 leading-snug">${safeDesc}</p>
                         </div>
                     </li>
                 `);
@@ -830,7 +873,7 @@
                         <span class="w-6 h-6 rounded-lg bg-amber-500 text-white flex items-center justify-center text-xs shrink-0 mt-0.5 shadow-sm">
                             <i class="fa-solid fa-shield-halved"></i>
                         </span>
-                        <span class="text-sm font-semibold leading-relaxed">${line}</span>
+                        <span class="text-sm font-semibold leading-relaxed">${escapeHtml(line)}</span>
                     </li>
                 `);
             });
@@ -850,7 +893,7 @@
                     <span class="w-6 h-6 rounded-lg ${badgeBgClass} flex items-center justify-center text-xs shrink-0 mt-0.5">
                         <i class="${iconClass}"></i>
                     </span>
-                    <span class="text-sm leading-relaxed flex-1">${line}</span>
+                    <span class="text-sm leading-relaxed flex-1">${escapeHtml(line)}</span>
                 </li>
             `).join("");
         }
@@ -865,7 +908,7 @@
         }
 
         function openImageLightbox(src, caption = "Hình ảnh cảnh báo an toàn hóa chất") {
-            if (!src) return;
+            if (!isSafeUrl(src)) return;
             document.getElementById("lightboxImg").src = src;
             document.getElementById("lightboxCaption").textContent = caption;
             document.getElementById("imgLightbox").classList.add("active");
@@ -904,7 +947,7 @@
 
         function buildCustomVideoEmbed(rawUrl) {
             const url = (rawUrl || "").trim();
-            if (!url) return null;
+            if (!url || !isSafeUrl(url)) return null;
 
             const ytRegex = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
             const ytMatch = url.match(ytRegex);
@@ -968,12 +1011,12 @@
             if (embedInfo.type === "video") {
                 wrapper.innerHTML = `
                     <video controls class="w-full h-full object-contain bg-black">
-                        <source src="${embedInfo.src}">
+                        <source src="${escapeHtml(embedInfo.src)}">
                         Trình duyệt của bạn không hỗ trợ phát video trực tiếp.
                     </video>`;
             } else {
                 wrapper.innerHTML = `
-                    <iframe src="${embedInfo.src}"
+                    <iframe src="${escapeHtml(embedInfo.src)}"
                         class="w-full h-full border-0"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                         allowfullscreen>
@@ -983,6 +1026,47 @@
             section.classList.remove("hidden");
         }
 
+        function applyQuizData(questions, sourceLabel) {
+            activeQuestions = questions;
+            document.getElementById("aiEngineBadge").textContent = sourceLabel;
+            document.getElementById("quizSubtitle").textContent =
+                `Bài luyện tập mô phỏng (${questions.length} câu) · Chọn một đáp án cho mỗi câu.`;
+            document.getElementById("aiQuizLoading").classList.add("hidden");
+            document.getElementById("aiQuestionsGrid").classList.remove("hidden");
+            renderQuestionsToDOM();
+        }
+
+        async function loadQuizForCurrentChem(forceAI = false) {
+            if (!currentChem) return;
+            const chemDisplay = currentChem.formula ? `${currentChem.name} (${currentChem.formula})` : currentChem.name;
+            document.getElementById("aiChemLabel").textContent = chemDisplay;
+
+            if (!forceAI) {
+                const directImported = parseImportedQuiz(currentChem.quiz_questions);
+                if (directImported) {
+                    applyQuizData(directImported, "📦 JSON đã nhập");
+                    return;
+                }
+
+                if (currentChem.id) {
+                    try {
+                        const res = await fetch(`${API_URL}/${encodeURIComponent(currentChem.id)}/quiz`);
+                        if (res.ok) {
+                            const data = await res.json();
+                            const apiImported = parseImportedQuiz(data?.questions);
+                            if (apiImported) {
+                                currentChem.quiz_questions = JSON.stringify({ questions: apiImported });
+                                applyQuizData(apiImported, "📦 JSON đã nhập");
+                                return;
+                            }
+                        }
+                    } catch (_) {}
+                }
+            }
+
+            await fetchAIQuizFromRender(forceAI);
+        }
+
         async function fetchAIQuizFromRender(isNewVariation = false) {
             if (!currentChem) return;
             if (isNewVariation) variationCounter++;
@@ -990,7 +1074,6 @@
             const loadingEl = document.getElementById("aiQuizLoading");
             const gridEl = document.getElementById("aiQuestionsGrid");
             const regenBtn = document.getElementById("regenAiBtn");
-            const engineBadge = document.getElementById("aiEngineBadge");
 
             const chemDisplay = currentChem.formula ? `${currentChem.name} (${currentChem.formula})` : currentChem.name;
             document.getElementById("aiChemLabel").textContent = chemDisplay;
@@ -1018,19 +1101,19 @@
 
                 if (!res.ok) throw new Error("API AI chưa phản hồi");
                 const data = await res.json();
-                activeQuestions = (data.questions && data.questions.length >= 5)
-                    ? data.questions.slice(0, 5)
-                    : buildClientFallbackQuestions(currentChem, plainWarning);
-                engineBadge.textContent = `⚡ ${data.source || "Render AI"}`;
+                const aiList = Array.isArray(data.questions) ? data.questions.slice(0, 5) : [];
+                if (aiList.length >= 5) {
+                    applyQuizData(aiList, `⚡ ${data.source || "Render AI"}`);
+                } else {
+                    const fallback = buildClientFallbackQuestions(currentChem, plainWarning);
+                    applyQuizData(fallback, "⚡ AI Safe-Mode");
+                }
             } catch (err) {
                 console.warn("Sử dụng bộ 5 câu hỏi dự phòng do lỗi mạng:", err);
-                activeQuestions = buildClientFallbackQuestions(currentChem, plainWarning);
-                engineBadge.textContent = "⚡ AI Safe-Mode";
+                const fallback = buildClientFallbackQuestions(currentChem, plainWarning);
+                applyQuizData(fallback, "⚡ AI Safe-Mode");
             } finally {
-                loadingEl.classList.add("hidden");
-                gridEl.classList.remove("hidden");
                 regenBtn.disabled = false;
-                renderQuestionsToDOM();
             }
         }
 
@@ -1097,7 +1180,7 @@
                     <div class="glass-tile rounded-2xl p-5 flex flex-col justify-between fade-up-enter" style="animation-delay: ${qIdx * 75}ms">
                         <div>
                             <p class="font-bold text-slate-800 text-sm md:text-base mb-4 leading-snug">
-                                ${q.question}
+                                ${escapeHtml(q.question)}
                             </p>
                             <div class="space-y-2.5">
                                 ${(q.options || []).map((opt, optIdx) => `
@@ -1106,7 +1189,7 @@
                                         <input type="radio" name="ai_q_${qId}"
                                             onchange="selectAIAnswer(${qIdx},${optIdx})"
                                             class="mt-1 w-4 h-4 text-[#0b5c2c] focus:ring-[#0b5c2c]">
-                                        <span class="text-sm text-slate-700 leading-relaxed">${opt.text}</span>
+                                        <span class="text-sm text-slate-700 leading-relaxed">${escapeHtml(opt.text)}</span>
                                     </label>
                                 `).join("")}
                             </div>
@@ -1123,6 +1206,7 @@
             if (!questionObj) return;
             const qId = questionObj.id || (qIdx + 1);
             const selectedOpt = questionObj.options[optIdx];
+            if (!selectedOpt) return;
 
             answeredState[qId] = Boolean(selectedOpt.isSafe);
             updateScoreBadge(activeQuestions.length);
@@ -1143,18 +1227,18 @@
                 explainBox.className = "mt-4 p-3.5 rounded-xl text-xs md:text-sm leading-relaxed border bg-emerald-50/95 border-emerald-200 text-emerald-950 fade-up-enter";
                 explainBox.innerHTML = `
                     <div class="font-bold text-emerald-700 flex items-center gap-1.5 mb-1">
-                        <i class="fa-solid fa-circle-check"></i> 🤖 AI Giải thích: Hành động AN TOÀN
+                        <i class="fa-solid fa-circle-check"></i> Giải thích: Hành động AN TOÀN
                     </div>
-                    <p>${selectedOpt.explanation}</p>
+                    <p>${escapeHtml(selectedOpt.explanation)}</p>
                 `;
             } else {
                 activeLabel.className = "liquid-ripple flex items-start gap-3 p-3 rounded-xl border-2 border-red-400 bg-red-50/85 cursor-pointer transition shadow-sm";
                 explainBox.className = "mt-4 p-3.5 rounded-xl text-xs md:text-sm leading-relaxed border bg-red-50/95 border-red-200 text-red-950 fade-up-enter";
                 explainBox.innerHTML = `
                     <div class="font-bold text-red-700 flex items-center gap-1.5 mb-1">
-                        <i class="fa-solid fa-triangle-exclamation"></i> 🤖 AI Giải thích: Hành động KHÔNG AN TOÀN
+                        <i class="fa-solid fa-triangle-exclamation"></i> Giải thích: Hành động KHÔNG AN TOÀN
                     </div>
-                    <p>${selectedOpt.explanation}</p>
+                    <p>${escapeHtml(selectedOpt.explanation)}</p>
                 `;
             }
         }
@@ -1203,7 +1287,7 @@
             const newUrl = `${window.location.pathname}?id=${encodeURIComponent(data.id)}`;
             window.history.replaceState({}, "", newUrl);
 
-            fetchAIQuizFromRender(false);
+            loadQuizForCurrentChem(false);
         }
 
         async function loadChemicalInfo() {
@@ -1236,7 +1320,6 @@
         }
 
         async function fetchChemicalsForSearch(rawInput) {
-            // Thử API tìm kiếm trên server trước (nếu main.py đã thêm /api/chemicals/search)
             try {
                 const searchRes = await fetch(`${SEARCH_API_URL}?q=${encodeURIComponent(rawInput)}`);
                 if (searchRes.ok) {
@@ -1298,12 +1381,12 @@
                     showChemicalDetail(matches[0]);
                 } else if (matches.length > 1) {
                     multiList.innerHTML = matches.map(c => `
-                        <div onclick="selectFromList('${String(c.id).replace(/'/g, "\\'")}')" class="liquid-ripple px-4 py-3 hover:bg-emerald-50/85 cursor-pointer flex items-center justify-between transition">
+                        <div onclick="selectFromList('${escapeHtml(String(c.id))}')" class="liquid-ripple px-4 py-3 hover:bg-emerald-50/85 cursor-pointer flex items-center justify-between transition">
                             <div>
-                                <span class="font-bold text-slate-800 text-sm">${c.name}</span>
-                                <span class="ml-2 font-mono text-xs text-emerald-700 font-semibold">(${c.formula})</span>
+                                <span class="font-bold text-slate-800 text-sm">${escapeHtml(c.name)}</span>
+                                <span class="ml-2 font-mono text-xs text-emerald-700 font-semibold">(${escapeHtml(c.formula)})</span>
                             </div>
-                            <span class="font-mono text-xs text-slate-500">#${c.id}</span>
+                            <span class="font-mono text-xs text-slate-500">#${escapeHtml(String(c.id))}</span>
                         </div>
                     `).join("");
                     multiBox.classList.remove("hidden");
